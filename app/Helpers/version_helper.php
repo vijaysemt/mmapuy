@@ -98,7 +98,7 @@ function get_ms_conditions($v=2,$mela_phase=0)
         'rejected_after_approved_when' => '',
         'rejected_after_fwd_to_bank_when' => '',
         'rejected_by_bank' => "AND (ms.reject_status = 1 || ms.reject_status = 2) AND ms.radiobuttonStatus = '5'",
-        'rejected_by_bank_when' => "WHEN (ms.reject_status = 1 || ms.reject_status = 2) AND ms.radiobuttonStatus = '5'",
+        'rejected_by_bank_when' => "WHEN (ms.reject_status = 1 || ms.reject_status = 2 || ms.reject_status = 3) AND ms.radiobuttonStatus = '5'",
         'all_dept_in'=> "IN('1','2','3','4','5','7','8','9','10','11','12','13','14','16','18','19','20','21','22','23','24')",
         'mela_phase'=> "CASE
             WHEN mela_phase IN (3, 4) THEN 'Phase 3'
@@ -139,7 +139,7 @@ function get_ms_conditions($v=2,$mela_phase=0)
         }
         $conditions['no_schm_and']   = "AND ms.noscheme IN ('0','1')";
 
-        $conditions['rejected'] = "AND ms.reject_status IN ('1')
+        $conditions['rejected'] = "AND ms.reject_status IN ('1','2','3')
             AND ms.rejected_after_approved = '0'
             AND ms.forwarded_to_bank IS NULL";
 
@@ -157,19 +157,19 @@ function get_ms_conditions($v=2,$mela_phase=0)
 
         // not interested after fwd to bank and after approved
         $conditions['rejected_after_approved_or'] = "OR (
-            ms.reject_status IN ('1','2')
+            ms.reject_status IN ('1','2','3')
             AND ms.rejected_after_approved = '1'
         )";
 
-         $conditions['rejected_when'] = "WHEN ms.reject_status IN ('1') AND ms.rejected_after_approved = '0' AND ms.`radiobuttonStatus` IS NULL";
+         $conditions['rejected_when'] = "WHEN ms.reject_status IN ('1','3') AND ms.rejected_after_approved = '0' AND ms.`radiobuttonStatus` IS NULL";
          $conditions['rejected_after_approved_when'] = "WHEN ms.reject_status IN ('2') AND ms.rejected_after_approved = '1' AND ms.`radiobuttonStatus` IS NULL";
-         $conditions['rejected_after_fwd_to_bank_when'] = "WHEN ms.reject_status IN ('1','2')  AND ms.radiobuttonStatus='5' AND ms.rejected_after_approved = '1'";
+         $conditions['rejected_after_fwd_to_bank_when'] = "WHEN ms.reject_status IN ('1','2','3')  AND ms.radiobuttonStatus='5' AND ms.rejected_after_approved = '1'";
 
     } else {
         $conditions['group_by'] = "bankname,branch_name,mela_phase";
         $conditions['fdn_phase_and'] = "AND phase <= 13";
 
-        $conditions['rejected'] = "AND ms.reject_status = '1'
+        $conditions['rejected'] = "AND ms.reject_status IN ('1','2''3')
             AND ms.forwarded_to_bank IS NULL";
 
         // not interested + job not joined + job inactive
@@ -185,7 +185,7 @@ function get_ms_conditions($v=2,$mela_phase=0)
 
     // approved case+not interested+rejected by bank
         $conditions['rejected_after_approved_or'] = "OR (
-            (ms.reject_status IN ('1','2')
+            (ms.reject_status IN ('1','2','3')
                 AND ms.radiobuttonStatus = '5'
                 AND ms.forwarded_to_bank IS NOT NULL)
             OR (ms.reject_status = '2'
@@ -194,9 +194,9 @@ function get_ms_conditions($v=2,$mela_phase=0)
                 AND ms.radiobuttonStatus IS NULL
                 AND ms.forwarded_to_bank IS NOT NULL)
         )";
-         $conditions['rejected_when'] = "WHEN ms.reject_status IN ('1','2') AND ms.`radiobuttonStatus` IS NULL";
+         $conditions['rejected_when'] = "WHEN ms.reject_status IN ('1','2','3') AND ms.`radiobuttonStatus` IS NULL";
          $conditions['rejected_after_approved_when'] = "WHEN ms.reject_status IN ('2') AND ms.`radiobuttonStatus` IS NULL";
-         $conditions['rejected_after_fwd_to_bank_when'] = "WHEN ms.reject_status IN ('1','2')  AND ms.radiobuttonStatus='5'";
+         $conditions['rejected_after_fwd_to_bank_when'] = "WHEN ms.reject_status IN ('1','2','3')  AND ms.radiobuttonStatus='5'";
 
         
     }

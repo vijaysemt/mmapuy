@@ -31,8 +31,8 @@ class SuperAdminController extends BaseController
 
     /** Pages these report links point to (convert / adjust to your CI4 routes). */
     private const LINKS = [
-        'district_family' => 'super-admin/view-district-dashboard',
-        'district_member' => 'super-admin/view-district-dashboard-member',
+        'district_family' => 'super-admin/district-dashboard',
+        'district_member' => 'super-admin/district-dashboard',
         'pending'         => 'super-admin/view-pending-list',
     ];
 
@@ -492,4 +492,253 @@ class SuperAdminController extends BaseController
             'title'   => self::SCHEME_TYPES[$type],
         ]);
     }
+
+
+/** Rows per page on the application list. */
+private const LIST_PER_PAGE = 500;
+
+/** Old "type" numbers of view_pending_list -> report column. */
+private const LEGACY_PENDING_TYPES = [
+    1 => 'apporved_no_action',            // pending at department
+    2 => 'forwarded_to_bank_no_action',   // pending at bank
+    3 => 'pending_disbursal',             // pending for disbursal
+];
+
+/** Heading of the application list for every clickable count of the member wise report. */
+private const METRIC_LABELS = [
+    'FamilySurveyed'              => 'Total families surveyed (attended mela)',
+    'MembersSurveyed'             => 'Total members surveyed (attended mela)',
+    'ApplicationsReceived'        => 'Total members forwarded to department',
+    'Applicationsunattended'      => 'Applications unattended',
+    'ApplicationsInprogress'      => 'Applications in-progress',
+    'ApplicationsSanction'        => 'Applications approved',
+    'noscheme'                    => 'Members opted for no scheme',
+    'LoanApplication'             => 'Loan sanctioned',
+    'LoanDisbursed'               => 'Loan disbursed',
+    'LoanApplicationByDept'       => 'Self-Employment / loan sanctioned by department',
+    'LoanDisbursedByDept'         => 'Loan disbursed by department',
+    'Rejected_by_dept'            => 'Applications rejected by department',
+    'not_interested_by_dept'      => 'Applicant not interested',
+    'apporved_no_action'          => 'Pending at department (no action after approval)',
+    'wage_emp'                    => 'Wage employment given',
+    'training_given'              => 'Training given',
+    'honorarium_given'            => 'Honorarium given',
+    'forwarded_to_bank'           => 'Applications forwarded to bank',
+    'forwarded_to_bank_no_action' => 'Pending at bank (no action taken)',
+    'pending_disbursal'           => 'Pending for disbursal',
+    'recjeted_by_bank'            => 'Applications rejected by bank',
+];
+
+/** A safe id from the query string (district / department codes like "02"), or ''. */
+private function resolveIdParam(string $name): string
+{
+    $value = trim((string) $this->request->getGet($name));
+
+    return preg_match('/^[A-Za-z0-9_-]{1,10}$/', $value) === 1 ? $value : '';
+}
+
+/** 1 = family wise, 2 = member wise */
+private function resolveFType(): int
+{
+    return (int) $this->request->getGet('f_type') === 2 ? 2 : 1;
+}
+
+// ----------------------------------------------------------------------
+
+/** Opened by clicking a district name in the family wise or member wise report. */
+public function districtDashboard(): string|RedirectResponse
+{
+    if ($redirect = $this->reportGuard()) {
+        return $redirect;
+    }
+
+    $districtId = $this->resolveIdParam('dcode');
+    $fType      = $this->resolveFType();
+    $version    = $this->resolveReportVersion();
+
+    $name = $districtId !== '' ? $this->dashboardModel->getDistrictName($districtId) : null;
+
+    if ($name === null) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    $key = sprintf('rep_distdash_%s_%d_%s', $districtId, $fType, str_replace(',', '_', $version));
+
+    $stats = $this->cachedReport(
+        $key,
+        fn(): array => $this->dashboardModel->getDistrictDashboard($districtId, $fType, $version)
+    );
+
+    return view('pages/super_admin/district_dashboard', $this->reportBaseData() + [
+        'district_id'   => $districtId,
+        'district_name' => $name,
+        'f_type'        => $fType,
+        'version'       => $version,
+        'stats'         => $stats,
+    ]);
+}
+
+/** Family wise: detailed department table. Member wise: department / count list. */
+public function districtDepartmentList(): string|RedirectResponse
+{
+    if ($redirect = $this->reportGuard()) {
+        return $redirect;
+    }
+
+    $districtId = $this->resolveIdParam('dcode');
+    $fType      = $this->resolveFType();
+    $version    = $this->resolveReportVersion();
+
+    $name = $districtId !== '' ? $this->dashboardModel->getDistrictName($districtId) : null;
+
+    if ($name === null) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    $key = sprintf('rep_distdept_%s_%d_%s', $districtId, $fType, str_replace(',', '_', $version));
+
+    $rows = $this->cachedReport(
+        $key,
+        fn(): array => $fType === 1
+            ? $this->dashboardModel->getDistrictDepartmentReport($districtId)
+            : $this->dashboardModel->getDistrictDepartmentCounts($districtId, $version)
+    );
+
+    return view('pages/super_admin/district_department_list', $this->reportBaseData() + [
+        'district_id'   => $districtId,
+        'district_name' => $name,
+        'f_type'        => $fType,
+        'version'       => $version,
+        'rows'          => $rows,
+        'pending_url'   => site_url('super-admin/view-pending-list'),
+    ]);
+}
+
+public function districtSchemeList(): string|RedirectResponse
+{
+    if ($redirect = $this->reportGuard()) {
+        return $redirect;
+    }
+
+    $districtId = $this->resolveIdParam('dcode');
+    $fType      = $this->resolveFType();
+    $version    = $this->resolveReportVersion();
+
+    $name = $districtId !== '' ? $this->dashboardModel->getDistrictName($districtId) : null;
+
+    if ($name === null) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    $key = sprintf('rep_distscheme_%s_%s', $districtId, str_replace(',', '_', $version));
+
+    $rows = $this->cachedReport(
+        $key,
+        fn(): array => $this->dashboardModel->getDistrictSchemeCounts($districtId, $version)
+    );
+
+    return view('pages/super_admin/district_scheme_list', $this->reportBaseData() + [
+        'district_id'   => $districtId,
+        'district_name' => $name,
+        'f_type'        => $fType,
+        'version'       => $version,
+        'rows'          => $rows,
+    ]);
+}
+
+public function districtRejectedList(): string|RedirectResponse
+{
+    if ($redirect = $this->reportGuard()) {
+        return $redirect;
+    }
+
+    $districtId = $this->resolveIdParam('dcode');
+    $fType      = $this->resolveFType();
+    $version    = $this->resolveReportVersion();
+
+    $name = $districtId !== '' ? $this->dashboardModel->getDistrictName($districtId) : null;
+
+    if ($name === null) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    $key = sprintf('rep_distrej_%s_%s', $districtId, str_replace(',', '_', $version));
+
+    $rows = $this->cachedReport(
+        $key,
+        fn(): array => $this->dashboardModel->getDistrictRejectedBySchemeDepartment($districtId, $version)
+    );
+
+    return view('pages/super_admin/district_rejected_list', $this->reportBaseData() + [
+        'district_id'   => $districtId,
+        'district_name' => $name,
+        'f_type'        => $fType,
+        'version'       => $version,
+        'rows'          => $rows,
+    ]);
+}
+
+/**
+ * People behind a count.
+ *
+ *   ?dist_id=02&type=1&f_type=1&v=2                    old links (type 1, 2, 3)
+ *   ?dist_id=02&metric=LoanDisbursed&f_type=2&v=2      every count of the member wise report
+ *   optional: de=<department id>, mela_phase=6 or 6_ssa, page=2
+ *
+ * An empty dist_id means all districts.
+ */
+public function viewPendingList(): string|RedirectResponse
+{
+    if ($redirect = $this->reportGuard()) {
+        return $redirect;
+    }
+
+    $districtId   = $this->resolveIdParam('dist_id');
+    $departmentId = $this->resolveIdParam('de');
+    $fType        = $this->resolveFType();
+    $version      = $this->resolveReportVersion();
+    $selected     = (string) $this->request->getGet('mela_phase');
+
+    $metric = (string) $this->request->getGet('metric');
+
+    if ($metric === '') {
+        $metric = self::LEGACY_PENDING_TYPES[(int) $this->request->getGet('type')] ?? '';
+    }
+
+    if (! isset(self::METRIC_LABELS[$metric])) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+    }
+
+    $phase   = (new CommonModel())->parseMelaPhaseSelection($selected);
+    $page    = max(1, (int) $this->request->getGet('page'));
+    $perPage = self::LIST_PER_PAGE;
+
+    $result = $this->dashboardModel->getApplicationList(
+        $districtId,
+        $departmentId,
+        $metric,
+        $fType,
+        $version,
+        $phase['mela_phase'],
+        $phase['is_ssa'],
+        $page,
+        $perPage
+    );
+
+    $query = $this->request->getGet() ?? [];
+    unset($query['page']);
+
+    return view('pages/super_admin/view_pending_list', $this->reportBaseData() + [
+        'district_name' => $districtId !== '' ? ($this->dashboardModel->getDistrictName($districtId) ?? '') : '',
+        'label'         => self::METRIC_LABELS[$metric],
+        'f_type'        => $fType,
+        'version'       => $version,
+        'rows'          => $result['rows'],
+        'total'         => $result['total'],
+        'page'          => $page,
+        'per_page'      => $perPage,
+        'pages'         => max(1, (int) ceil($result['total'] / $perPage)),
+        'query'         => $query,
+    ]);
+}
 }

@@ -96,6 +96,11 @@ $routes->group('super-admin', static function ($routes) {
 
     $routes->get('scheme-report-dashboard', 'SuperAdminController::schemeReportDashboard');
     $routes->get('scheme-wise-report',      'SuperAdminController::schemeWiseReport');
+    $routes->get('district-dashboard',       'SuperAdminController::districtDashboard');      // ?dcode=02&f_type=1|2&v=
+    $routes->get('district-department-list', 'SuperAdminController::districtDepartmentList'); // ?dcode=02&f_type=1|2&v=
+    $routes->get('district-scheme-list',     'SuperAdminController::districtSchemeList');
+    $routes->get('district-rejected-list',   'SuperAdminController::districtRejectedList');
+    $routes->get('view-pending-list',        'SuperAdminController::viewPendingList');  
 
 
     $routes->get('search-by-family-id', 'SuperAdminController::searchByFamilyId');
