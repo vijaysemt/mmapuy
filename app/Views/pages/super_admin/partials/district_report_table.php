@@ -1,16 +1,19 @@
 <?php
 /**
- * Shared table of the family wise and member wise district reports.
+ * Shared table of the family wise and member wise district reports (REPLACES the old partial).
  *
- * $columns  list of [label, key, link]
- *             link = null   plain number
- *             link = 1|2|3  old "pending" link  (view-pending-list?type=N)
- *             link = true   list behind this count (view-pending-list?metric=<key>)
- * $rows     rows from SuperAdminModel (last row = Total)
- * $version  "1", "2" or "1,2"
- * $urls     ['district' => district dashboard url, 'pending' => view-pending-list url]
- * $fType    1 = family wise, 2 = member wise
- * $extra    (optional) more query parameters, e.g. ['mela_phase' => '6_ssa']
+ * Expects:
+ *   $columns  list of [label, key, link]
+ *               link = null   plain number
+ *               link = 1|2|3  old "pending" link  (view-pending-list?type=N)
+ *               link = true   open the list behind this count  (view-pending-list?metric=<key>)
+ *   $rows     rows from SuperAdminModel (last row = Total)
+ *   $version  "1", "2" or "1,2"
+ *   $urls     ['district' => district dashboard url, 'pending' => view-pending-list url]
+ *   $fType    1 = family wise, 2 = member wise
+ *   $extra    (optional) more query parameters for the links, e.g. ['mela_phase' => '6_ssa']
+ *
+ * A count of 0 is never a link. The Total row links to all districts (empty dist_id).
  */
 $extra = array_filter((array) ($extra ?? []), static fn($v): bool => $v !== '' && $v !== null);
 ?>
@@ -30,7 +33,9 @@ $extra = array_filter((array) ($extra ?? []), static fn($v): bool => $v !== '' &
         <tbody>
             <?php if (count($rows) < 2): ?>
                 <tr>
-                    <td colspan="<?= count($columns) + 2 ?>" class="text-center text-muted py-4">No data found.</td>
+                    <td colspan="<?= count($columns) + 2 ?>" class="text-center text-muted py-4">
+                        No data found.
+                    </td>
                 </tr>
             <?php else: ?>
 
@@ -45,7 +50,7 @@ $extra = array_filter((array) ($extra ?? []), static fn($v): bool => $v !== '' &
                         <td><?= $isTotal ? '' : $sr++ ?></td>
 
                         <td>
-                            <?php if ($id !== ''): ?>
+                            <?php if ($id !== '' && ! empty($urls['district'])): ?>
                                 <a href="<?= $urls['district'] . '?' . http_build_query(['dcode' => $id, 'v' => $version, 'f_type' => $fType]) ?>">
                                     <?= esc($row['District']) ?>
                                 </a>
@@ -65,9 +70,9 @@ $extra = array_filter((array) ($extra ?? []), static fn($v): bool => $v !== '' &
                                     $query = ['dist_id' => $id, 'f_type' => $fType, 'v' => $version] + $extra;
 
                                     if (is_int($link)) {
-                                        $query['type'] = $link;     // old pending links 1 / 2 / 3
+                                        $query['type'] = $link;      // old pending links 1 / 2 / 3
                                     } else {
-                                        $query['metric'] = $key;    // the count itself
+                                        $query['metric'] = $key;     // the count itself
                                     }
                                     ?>
                                     <a href="<?= $urls['pending'] . '?' . http_build_query($query) ?>">

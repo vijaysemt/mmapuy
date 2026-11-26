@@ -4,77 +4,57 @@
 
 <?php
 /*
- * Column config: [header, key, link path|null, pending type 1/2/3|null]
- * Link paths are the CI4 versions of the old Super_admin/... methods.
- * Change them to match your routes.
+ * Column config: [header, key]
+ * Every count opens the shared count list: view-count-list?de=<department>&metric=<key>&src=dept
+ * (a count of 0 is not a link, the Total row lists all departments).
  */
-$p = [
-    'department'  => 'super-admin/department-wise-count',
-    'inprogress'  => 'super-admin/inprogress-applications-dep-wise-list',
-    'sanction'    => 'super-admin/sanction-applications-dep-wise-list',
-    'pending'     => 'super-admin/view-pending-department-list',
-    'employment'  => 'super-admin/employment-applications-dep-wise-list',
-    'training'    => 'super-admin/training-applications-dep-wise-list',
-    'honorarium'  => 'super-admin/honorarium-applications-dep-wise-list',
-    'loan'        => 'super-admin/loan-applications-dep-wise-list',
-    'disbursed'   => 'super-admin/loan-disbursed-applications-dep-wise-list',
-];
-
 if ($version === '2') {
     // Version 2 layout
     $columns = [
-        ['Forwarded To Department',                              'applicationreceived',            null,            null],
-        ['Unattended',                                           'UnattendedAppli',                null,            null],
-        ['InProgress',                                           'applicationinprogress',          $p['inprogress'], null],
-        ['Rejected by the Department',                           'applicationinrejected',          null,            null],
-        ['Approved',                                             'ApplicationsSanction',           $p['sanction'],  null],
-        ['No action after approval',                             'ApplicationsSanction_no_action', $p['pending'],   1],
-        ['Applicant Not Interested',                             'applicationinnotinterested',     null,            null],
-        ['Wage Employment',                                      'employmentapplication',          $p['employment'], null],
-        ['Training',                                             'trainingapplication',            $p['training'],  null],
-        ['Honorarium',                                           'honorariumGivenList',            $p['honorarium'], null],
-        ['Self-Employment (Asset/Subsidy/Store Opening/Loan)',   'LoanApplicationByDept',          null,            null],
-        ['Forwarded To Bank',                                    'fwdbank',                        null,            null],
-        ['No action taken by bank/Pending for loan sanction',    'fwdbank_no_action',              $p['pending'],   2],
-        ['Loan Sanctioned',                                      'loanapplication',                $p['loan'],      null],
-        ['Pending for Disbursal',                                'pending_disbursal',              $p['pending'],   3],
-        ['Loan Disbursed',                                       'LoanDisbursed',                  $p['disbursed'], null],
-        ['Rejected By Bank',                                     'applicationinrejectedbybank',    null,            null],
+        ['Forwarded To Department',                              'applicationreceived'],
+        ['Unattended',                                           'UnattendedAppli'],
+        ['InProgress',                                           'applicationinprogress'],
+        ['Rejected by the Department',                           'applicationinrejected'],
+        ['Approved',                                             'ApplicationsSanction'],
+        ['No action after approval',                             'ApplicationsSanction_no_action'],
+        ['Applicant Not Interested',                             'applicationinnotinterested'],
+        ['Wage Employment',                                      'employmentapplication'],
+        ['Training',                                             'trainingapplication'],
+        ['Honorarium',                                           'honorariumGivenList'],
+        ['Self-Employment (Asset/Subsidy/Store Opening/Loan)',   'LoanApplicationByDept'],
+        ['Forwarded To Bank',                                    'fwdbank'],
+        ['No action taken by bank/Pending for loan sanction',    'fwdbank_no_action'],
+        ['Loan Sanctioned',                                      'loanapplication'],
+        ['Pending for Disbursal',                                'pending_disbursal'],
+        ['Loan Disbursed',                                       'LoanDisbursed'],
+        ['Rejected By Bank',                                     'applicationinrejectedbybank'],
     ];
 } else {
     // Version 1 / all versions layout
     $columns = [
-        ['Forwarded To Department',          'applicationreceived',            null,            null],
-        ['Unattended',                       'UnattendedAppli',                null,            null],
-        ['InProgress',                       'applicationinprogress',          $p['inprogress'], null],
-        ['Rejected by the Department',       'applicationinrejected',          null,            null],
-        ['Approved',                         'ApplicationsSanction',           $p['sanction'],  null],
-        ['No action after approval',         'ApplicationsSanction_no_action', $p['pending'],   1],
-        ['Applicant Not Interested',         'applicationinnotinterested',     null,            null],
-        ['Loan sanctioned by dept.',         'LoanApplicationByDept',          null,            null],
-        ['Loan disbursed by dept.',          'LoanDisbursedByDept',            null,            null],
-        ['Forwarded To Bank',                'fwdbank',                        null,            null],
-        ['No action taken by bank',          'fwdbank_no_action',              $p['pending'],   2],
-        ['Loan Sanctioned',                  'loanapplication',                $p['loan'],      null],
-        ['Loan Disbursed',                   'LoanDisbursed',                  $p['disbursed'], null],
-        ['Pending for Disbursal',            'pending_disbursal',              $p['pending'],   3],
-        ['Rejected By Bank',                 'applicationinrejectedbybank',    null,            null],
-        ['Wage Employment',                  'employmentapplication',          $p['employment'], null],
-        ['Training',                         'trainingapplication',            $p['training'],  null],
-        ['Honorarium',                       'honorariumGivenList',            $p['honorarium'], null],
+        ['Forwarded To Department',          'applicationreceived'],
+        ['Unattended',                       'UnattendedAppli'],
+        ['InProgress',                       'applicationinprogress'],
+        ['Rejected by the Department',       'applicationinrejected'],
+        ['Approved',                         'ApplicationsSanction'],
+        ['No action after approval',         'ApplicationsSanction_no_action'],
+        ['Applicant Not Interested',         'applicationinnotinterested'],
+        ['Loan sanctioned by dept.',         'LoanApplicationByDept'],
+        ['Loan disbursed by dept.',          'LoanDisbursedByDept'],
+        ['Forwarded To Bank',                'fwdbank'],
+        ['No action taken by bank',          'fwdbank_no_action'],
+        ['Loan Sanctioned',                  'loanapplication'],
+        ['Loan Disbursed',                   'LoanDisbursed'],
+        ['Pending for Disbursal',            'pending_disbursal'],
+        ['Rejected By Bank',                 'applicationinrejectedbybank'],
+        ['Wage Employment',                  'employmentapplication'],
+        ['Training',                         'trainingapplication'],
+        ['Honorarium',                       'honorariumGivenList'],
     ];
 }
 
-/** Builds a link to a department list page. */
-$link = static function (string $path, string $deptId, string $version, ?int $type = null): string {
-    $query = ['de' => $deptId, 'v' => $version];
-
-    if ($type !== null) {
-        $query['type'] = $type;
-    }
-
-    return site_url($path) . '?' . http_build_query($query);
-};
+$countUrl     = site_url('super-admin/view-count-list');
+$dashboardUrl = site_url('super-admin/department-dashboard');   // opened from the department name
 ?>
 
 <div class="dashboard-heading">
@@ -115,9 +95,7 @@ $link = static function (string $path, string $deptId, string $version, ?int $ty
             <tbody>
                 <?php if (count($rows) < 2): ?>
                     <tr>
-                        <td colspan="<?= count($columns) + 2 ?>" class="text-center text-muted py-4">
-                            No data found.
-                        </td>
+                        <td colspan="<?= count($columns) + 2 ?>" class="text-center text-muted py-4">No data found.</td>
                     </tr>
                 <?php else: ?>
 
@@ -133,7 +111,7 @@ $link = static function (string $path, string $deptId, string $version, ?int $ty
 
                             <td>
                                 <?php if ($deptId !== ''): ?>
-                                    <a href="<?= $link($p['department'], $deptId, $version) ?>">
+                                    <a href="<?= $dashboardUrl . '?' . http_build_query(['de' => $deptId, 'v' => $version]) ?>">
                                         <?= esc($row['department']) ?>
                                     </a>
                                 <?php else: ?>
@@ -141,10 +119,17 @@ $link = static function (string $path, string $deptId, string $version, ?int $ty
                                 <?php endif; ?>
                             </td>
 
-                            <?php foreach ($columns as [$label, $key, $path, $type]): ?>
+                            <?php foreach ($columns as [$label, $key]): ?>
                                 <td>
-                                    <?php if ($path !== null && $deptId !== ''): ?>
-                                        <a href="<?= $link($path, $deptId, $version, $type) ?>">
+                                    <?php if ((int) $row[$key] > 0): ?>
+                                        <a href="<?= $countUrl . '?' . http_build_query([
+                                                        'de'         => $deptId,
+                                                        'metric'     => $key,
+                                                        'src'        => 'dept',
+                                                        'f_type'     => 2,
+                                                        'v'          => $version,
+                                                        'mela_phase' => $selected_mela_phase,
+                                                    ]) ?>">
                                             <?= esc((string) $row[$key]) ?>
                                         </a>
                                     <?php else: ?>

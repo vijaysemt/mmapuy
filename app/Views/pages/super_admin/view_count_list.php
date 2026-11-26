@@ -11,8 +11,6 @@ $pageUrl = static fn(int $p): string => current_url() . '?' . http_build_query($
 $from = $total === 0 ? 0 : (($page - 1) * $per_page) + 1;
 $to   = min($total, $page * $per_page);
 
-$reportUrl = site_url($isFamily ? 'super-admin/district-report-family-wise' : 'super-admin/district-report-member-wise')
-           . '?' . http_build_query(['v' => $version, 'mela_phase' => $query['mela_phase'] ?? '']);
 
 $columns = [
     ['Name',            'name'],
@@ -29,14 +27,14 @@ $columns = [
 
 <div class="dashboard-heading">
     <div>
-        <h2><?= esc($district_name !== '' ? $district_name : 'All Districts') ?></h2>
+        <h2><?= esc($title) ?></h2>
         <p><?= esc($label) ?></p>
     </div>
 
     <div class="d-flex gap-2 align-items-center flex-wrap">
         <?= view('includes/excel_export_button', ['filename' => 'application_list']) ?>
 
-        <a class="btn btn-outline-primary btn-sm" href="<?= esc($reportUrl) ?>">
+        <a class="btn btn-outline-primary btn-sm" href="<?= esc($back_url) ?>">
             <i class="bi bi-arrow-left"></i> Back
         </a>
     </div>

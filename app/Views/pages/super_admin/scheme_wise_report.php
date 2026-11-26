@@ -68,8 +68,14 @@ $cell = static function (array $row, string $key, string $rule) use ($type): str
     };
 };
 
-// Page opened from the three "pending" columns (old: Super_admin/view_pending_department_list)
-$pendingUrl = site_url('super-admin/view-pending-department-list');
+// The three "pending" columns open the shared count list (old: Super_admin/view_pending_department_list)
+$countUrl = site_url('super-admin/view-count-list');
+$pendingMetric = [1 => 'apporved_no_action', 2 => 'forwarded_to_bank_no_action', 3 => 'pending_disbursal'];
+
+// Department mode (controller passes these) or category mode (defaults)
+$filename     = $filename ?? 'scheme_wise_report_type_' . $type;
+$refreshQuery = $refresh_query ?? ['type' => $type, 'v' => $version];
+$backUrl      = $back_url ?? site_url('super-admin/scheme-report-dashboard?v=' . urlencode($version));
 
 [$english, $hindi] = $title;
 ?>
@@ -81,15 +87,15 @@ $pendingUrl = site_url('super-admin/view-pending-department-list');
     </div>
 
     <div class="d-flex gap-2 align-items-center flex-wrap">
-        <?= view('includes/excel_export_button', ['filename' => 'scheme_wise_report_type_' . $type]) ?>
+        <?= view('includes/excel_export_button', ['filename' => $filename]) ?>
 
         <a class="btn btn-outline-secondary btn-sm"
-            href="<?= current_url() . '?' . http_build_query(['type' => $type, 'v' => $version, 'refresh' => 1]) ?>">
+            href="<?= current_url() . '?' . http_build_query($refreshQuery + ['refresh' => 1]) ?>">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </a>
 
         <a class="btn btn-outline-primary btn-sm"
-            href="<?= site_url('super-admin/scheme-report-dashboard?v=' . esc($version, 'url')) ?>">
+            href="<?= esc($backUrl) ?>">
             <i class="bi bi-arrow-left"></i> Back
         </a>
     </div>
@@ -123,11 +129,12 @@ $pendingUrl = site_url('super-admin/view-pending-department-list');
                                 <?php $text = $cell($row, $key, $rule); ?>
                                 <td>
                                     <?php if ($pendingType !== null): ?>
-                                        <a href="<?= $pendingUrl . '?' . http_build_query([
-                                                        'de'        => $row['newdepart_id'],
-                                                        'type'      => $pendingType,
-                                                        'scheme_id' => $row['newschm_id'],
-                                                        'v'         => $version,
+                                        <a href="<?= $countUrl . '?' . http_build_query([
+                                                        'de'      => $row['newdepart_id'],
+                                                        'schm_id' => $row['newschm_id'],
+                                                        'metric'  => $pendingMetric[$pendingType],
+                                                        'f_type'  => 2,
+                                                        'v'       => $version,
                                                     ]) ?>">
                                             <?= esc($text) ?>
                                         </a>

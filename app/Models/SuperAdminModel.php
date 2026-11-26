@@ -1829,162 +1829,162 @@ class SuperAdminModel extends Model
      * @return list<array<string,mixed>> department rows (sorted by name) followed by one "Total" row.
      *                                   Keys: departmentid, department, + the DEPARTMENT_COLUMNS.
      */
-    public function getDepartmentWise(string $version, int $melaPhase = 0, int $isSsa = 0): array
-    {
-        $verAnd = build_version_condition($version);   // values are intval()'d
-        $cond   = get_ms_conditions($version);
-        $act    = self::ACTIVE;
+    // public function getDepartmentWise(string $version, int $melaPhase = 0, int $isSsa = 0): array
+    // {
+    //     $verAnd = build_version_condition($version);   // values are intval()'d
+    //     $cond   = get_ms_conditions($version);
+    //     $act    = self::ACTIVE;
 
-        if ($melaPhase > 0) {
-            $verAnd .= " AND ms.mela_phase = {$melaPhase} AND ms.is_ssa = {$isSsa}";
-        }
+    //     if ($melaPhase > 0) {
+    //         $verAnd .= " AND ms.mela_phase = {$melaPhase} AND ms.is_ssa = {$isSsa}";
+    //     }
 
-        $fromDept = 'member_schemes ms INNER JOIN departments_list dl ON ms.newdepart_id = dl.id';
+    //     $fromDept = 'member_schemes ms INNER JOIN departments_list dl ON ms.newdepart_id = dl.id';
 
-        $dept = static fn(string $where): array => [
-            'district' => 'dl.name',          // runReport() aliases this as "District"; renamed below
-            'id'       => 'MAX(dl.id)',
-            'expr'     => 'COUNT(DISTINCT ms.member_id)',
-            'from'     => $fromDept,
-            'where'    => $where,
-            'group'    => 'dl.name',
-        ];
+    //     $dept = static fn(string $where): array => [
+    //         'district' => 'dl.name',          // runReport() aliases this as "District"; renamed below
+    //         'id'       => 'MAX(dl.id)',
+    //         'expr'     => 'COUNT(DISTINCT ms.member_id)',
+    //         'from'     => $fromDept,
+    //         'where'    => $where,
+    //         'group'    => 'dl.name',
+    //     ];
 
-        $branches = [
-            // every active department, so departments with no applications still appear
-            '_all' => [
-                'district' => 'dl.name',
-                'id'       => 'dl.id',
-                'expr'     => '0',
-                'from'     => 'departments_list dl',
-                'where'    => "dl.status = '1'",
-                'group'    => 'dl.id, dl.name',
-            ],
+    //     $branches = [
+    //         // every active department, so departments with no applications still appear
+    //         '_all' => [
+    //             'district' => 'dl.name',
+    //             'id'       => 'dl.id',
+    //             'expr'     => '0',
+    //             'from'     => 'departments_list dl',
+    //             'where'    => "dl.status = '1'",
+    //             'group'    => 'dl.id, dl.name',
+    //         ],
 
-            'fwdbank' => $dept(
-                "{$act} AND ms.noscheme = '0' AND ms.forwarded_to_bank IS NOT NULL
-             {$cond['excluded_case_from_fwd_bank']} {$verAnd}"
-            ),
+    //         'fwdbank' => $dept(
+    //             "{$act} AND ms.noscheme = '0' AND ms.forwarded_to_bank IS NOT NULL
+    //          {$cond['excluded_case_from_fwd_bank']} {$verAnd}"
+    //         ),
 
-            'applicationreceived' => $dept(
-                "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
-                       WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
-                       GROUP BY m.member_id)
-             AND {$act} AND ms.noscheme = '0' {$verAnd}"
-            ),
+    //         'applicationreceived' => $dept(
+    //             "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
+    //                    WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
+    //                    GROUP BY m.member_id)
+    //          AND {$act} AND ms.noscheme = '0' {$verAnd}"
+    //         ),
 
-            'applicationinprogress' => $dept(
-                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '0' {$verAnd}"
-            ),
+    //         'applicationinprogress' => $dept(
+    //             "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '0' {$verAnd}"
+    //         ),
 
-            'applicationinrejected' => $dept("{$act} {$cond['rejected']} {$verAnd}"),
+    //         'applicationinrejected' => $dept("{$act} {$cond['rejected']} {$verAnd}"),
 
-            'applicationinnotinterested' => $dept("{$act} {$cond['rejected_after_approved_and']} {$verAnd}"),
+    //         'applicationinnotinterested' => $dept("{$act} {$cond['rejected_after_approved_and']} {$verAnd}"),
 
-            'ApplicationsSanction' => $dept(
-                "{$act} AND (ms.sention_status = '1' {$cond['rejected_after_approved_or']}) {$verAnd}"
-            ),
+    //         'ApplicationsSanction' => $dept(
+    //             "{$act} AND (ms.sention_status = '1' {$cond['rejected_after_approved_or']}) {$verAnd}"
+    //         ),
 
-            'loanapplication' => $dept(
-                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
-             AND ms.radiobuttonStatus {$cond['loan_sanction_bank_in']} {$verAnd}"
-            ),
+    //         'loanapplication' => $dept(
+    //             "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
+    //          AND ms.radiobuttonStatus {$cond['loan_sanction_bank_in']} {$verAnd}"
+    //         ),
 
-            'honorariumGivenList' => $dept(
-                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
-             {$cond['honorarium_given']} {$verAnd}"
-            ),
+    //         'honorariumGivenList' => $dept(
+    //             "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
+    //          {$cond['honorarium_given']} {$verAnd}"
+    //         ),
 
-            'trainingapplication' => $dept(
-                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
-             {$cond['training_given']} {$verAnd}"
-            ),
+    //         'trainingapplication' => $dept(
+    //             "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
+    //          {$cond['training_given']} {$verAnd}"
+    //         ),
 
-            'employmentapplication' => $dept(
-                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
-             {$cond['wage_in']} {$verAnd}"
-            ),
+    //         'employmentapplication' => $dept(
+    //             "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'
+    //          {$cond['wage_in']} {$verAnd}"
+    //         ),
 
-            // Old query joined `district` and the "first scheme per member" list; kept the same.
-            'UnattendedAppli' => [
-                'district' => 'dl.name',
-                'id'       => 'MAX(dl.id)',
-                'expr'     => 'COUNT(DISTINCT ms.member_id)',
-                'from'     => $fromDept . ' INNER JOIN district d ON ms.district_id = d.id',
-                'where'    => "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
-                                     WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
-                                     GROUP BY m.member_id)
-                           AND {$act} AND ms.sent_approve = '0' AND ms.reject_status = '0'
-                           AND ms.noscheme = '0' {$verAnd}",
-                'group'    => 'dl.name',
-            ],
+    //         // Old query joined `district` and the "first scheme per member" list; kept the same.
+    //         'UnattendedAppli' => [
+    //             'district' => 'dl.name',
+    //             'id'       => 'MAX(dl.id)',
+    //             'expr'     => 'COUNT(DISTINCT ms.member_id)',
+    //             'from'     => $fromDept . ' INNER JOIN district d ON ms.district_id = d.id',
+    //             'where'    => "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
+    //                                  WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
+    //                                  GROUP BY m.member_id)
+    //                        AND {$act} AND ms.sent_approve = '0' AND ms.reject_status = '0'
+    //                        AND ms.noscheme = '0' {$verAnd}",
+    //             'group'    => 'dl.name',
+    //         ],
 
-            'LoanDisbursed' => $dept(
-                "{$act} AND ms.radiobuttonStatus {$cond['loan_disbursed_bank_in']} {$verAnd}"
-            ),
+    //         'LoanDisbursed' => $dept(
+    //             "{$act} AND ms.radiobuttonStatus {$cond['loan_disbursed_bank_in']} {$verAnd}"
+    //         ),
 
-            // Loan sanctioned / disbursed at department level (mostly dept id 9 and 21)
-            'LoanApplicationByDept' => $dept(
-                "ms.radiobuttonStatus {$cond['loan_sanction_dept_in']}
-             AND {$act} AND ms.noscheme = '0' {$verAnd}"
-            ),
-            'LoanDisbursedByDept' => $dept(
-                "ms.radiobuttonStatus {$cond['loan_disbursed_in_dept']}
-             AND {$act} AND ms.noscheme = '0' {$verAnd}"
-            ),
+    //         // Loan sanctioned / disbursed at department level (mostly dept id 9 and 21)
+    //         'LoanApplicationByDept' => $dept(
+    //             "ms.radiobuttonStatus {$cond['loan_sanction_dept_in']}
+    //          AND {$act} AND ms.noscheme = '0' {$verAnd}"
+    //         ),
+    //         'LoanDisbursedByDept' => $dept(
+    //             "ms.radiobuttonStatus {$cond['loan_disbursed_in_dept']}
+    //          AND {$act} AND ms.noscheme = '0' {$verAnd}"
+    //         ),
 
-            'applicationinrejectedbybank' => $dept(
-                "{$act} AND ms.forwarded_to_bank IS NOT NULL
-             {$cond['rejected_after_fwd_to_bank_and']} {$cond['and_not']} {$verAnd}"
-            ),
+    //         'applicationinrejectedbybank' => $dept(
+    //             "{$act} AND ms.forwarded_to_bank IS NOT NULL
+    //          {$cond['rejected_after_fwd_to_bank_and']} {$cond['and_not']} {$verAnd}"
+    //         ),
 
-            'ApplicationsSanction_no_action' => $dept(
-                "{$act} AND ms.sention_status = '1' AND ms.radiobuttonStatus IS NULL
-             AND ms.forwarded_to_bank IS NULL {$verAnd}"
-            ),
+    //         'ApplicationsSanction_no_action' => $dept(
+    //             "{$act} AND ms.sention_status = '1' AND ms.radiobuttonStatus IS NULL
+    //          AND ms.forwarded_to_bank IS NULL {$verAnd}"
+    //         ),
 
-            'fwdbank_no_action' => $dept(
-                "{$act} AND ms.sention_status = '1' AND ms.forwarded_to_bank IS NOT NULL
-             AND ms.radiobuttonStatus IS NULL {$verAnd}"
-            ),
+    //         'fwdbank_no_action' => $dept(
+    //             "{$act} AND ms.sention_status = '1' AND ms.forwarded_to_bank IS NOT NULL
+    //          AND ms.radiobuttonStatus IS NULL {$verAnd}"
+    //         ),
 
-            'pending_disbursal' => $dept(
-                "{$act} AND ms.sention_status = '1'
-             AND ms.radiobuttonStatus {$cond['pending_disbursal_bank_in']} {$verAnd}"
-            ),
-        ];
+    //         'pending_disbursal' => $dept(
+    //             "{$act} AND ms.sention_status = '1'
+    //          AND ms.radiobuttonStatus {$cond['pending_disbursal_bank_in']} {$verAnd}"
+    //         ),
+    //     ];
 
-        $rows = $this->runReport(self::DEPARTMENT_COLUMNS, $branches, '');
+    //     $rows = $this->runReport(self::DEPARTMENT_COLUMNS, $branches, '');
 
-        // Build output rows with department keys + Total row.
-        $total = ['departmentid' => '', 'department' => 'Total'];
+    //     // Build output rows with department keys + Total row.
+    //     $total = ['departmentid' => '', 'department' => 'Total'];
 
-        foreach (self::DEPARTMENT_COLUMNS as $c) {
-            $total[$c] = 0;
-        }
+    //     foreach (self::DEPARTMENT_COLUMNS as $c) {
+    //         $total[$c] = 0;
+    //     }
 
-        $out = [];
+    //     $out = [];
 
-        foreach ($rows as $r) {
-            $row = [
-                'departmentid' => (string) ($r['id'] ?? ''),
-                'department'   => (string) ($r['District'] ?? ''),
-            ];
+    //     foreach ($rows as $r) {
+    //         $row = [
+    //             'departmentid' => (string) ($r['id'] ?? ''),
+    //             'department'   => (string) ($r['District'] ?? ''),
+    //         ];
 
-            foreach (self::DEPARTMENT_COLUMNS as $c) {
-                $row[$c]    = (int) ($r[$c] ?? 0);
-                $total[$c] += $row[$c];
-            }
+    //         foreach (self::DEPARTMENT_COLUMNS as $c) {
+    //             $row[$c]    = (int) ($r[$c] ?? 0);
+    //             $total[$c] += $row[$c];
+    //         }
 
-            $out[] = $row;
-        }
+    //         $out[] = $row;
+    //     }
 
-        usort($out, static fn(array $a, array $b): int => strcasecmp($a['department'], $b['department']));
+    //     usort($out, static fn(array $a, array $b): int => strcasecmp($a['department'], $b['department']));
 
-        $out[] = $total;
+    //     $out[] = $total;
 
-        return $out;
-    }
+    //     return $out;
+    // }
 
 
 
@@ -2923,7 +2923,7 @@ public function getDistrictDepartmentReport(string $districtId): array
 }
 
 // ----------------------------------------------------------------------
-// Application list behind every number (view-pending-list)
+// Application list behind every number (view-count-list)
 // ----------------------------------------------------------------------
 
 /**
@@ -2933,24 +2933,439 @@ public function getDistrictDepartmentReport(string $districtId): array
  * @param int    $fType   1 = one row per family, 2 = one row per application
  * @return array{rows:list<array<string,mixed>>,total:int}
  */
+// public function getApplicationList(
+//     string $districtId,
+//     string $departmentId,
+//     string $metric,
+//     int $fType,
+//     string $version,
+//     int $melaPhase,
+//     int $isSsa,
+//     int $page,
+//     int $perPage
+// ): array {
+//     $wheres = $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'];
+
+//     if (! isset($wheres[$metric])) {
+//         return ['rows' => [], 'total' => 0];
+//     }
+
+//     $where = $wheres[$metric];
+
+//     if ($districtId !== '') {
+//         $where .= ' AND ms.district_id = ' . $this->db->escape($districtId);
+//     }
+
+//     if ($departmentId !== '') {
+//         $where .= ' AND ms.newdepart_id = ' . $this->db->escape($departmentId);
+//     }
+
+//     $from = 'member_schemes ms
+//              INNER JOIN district d ON ms.district_id = d.id
+//              INNER JOIN family_details_new fd ON ms.member_id = fd.memberID
+//              INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
+//              INNER JOIN departments_list dl ON dl.id = ms.newdepart_id
+//              LEFT JOIN m_bank mb ON mb.id = ms.forwarded_to_bank
+//              LEFT JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch';
+
+//     $offset = max(0, ($page - 1) * $perPage);
+
+//     if ($fType === 1) {
+//         // one row per family (the old list used GROUP BY family_id)
+//         $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
+
+//         $sql = "SELECT MIN(fd.name) AS name, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
+//                        MIN(fd.districtName) AS districtName, MIN(dl.name) AS dept_name,
+//                        MIN(sl.scheme_name) AS scheme, MIN(ms.sention_remarks) AS sention_remarks,
+//                        MIN(mb.name) AS bank_name, MIN(bdn.name) AS branch_name
+//                 FROM {$from}
+//                 WHERE {$where}
+//                 GROUP BY ms.family_id
+//                 ORDER BY MIN(ms.id)
+//                 LIMIT {$perPage} OFFSET {$offset}";
+//     } else {
+//         $total = $this->countQuery("SELECT COUNT(*) AS total FROM {$from} WHERE {$where}");
+
+//         $sql = "SELECT fd.name, fd.mobileno, fd.address, fd.districtName, dl.name AS dept_name,
+//                        sl.scheme_name AS scheme, ms.sention_remarks,
+//                        mb.name AS bank_name, bdn.name AS branch_name
+//                 FROM {$from}
+//                 WHERE {$where}
+//                 ORDER BY ms.id
+//                 LIMIT {$perPage} OFFSET {$offset}";
+//     }
+
+//     return ['rows' => $this->db->query($sql)->getResultArray(), 'total' => $total];
+// }
+
+
+private function departmentReportWheres(string $version, int $melaPhase, int $isSsa): array
+{
+    $cond = get_ms_conditions($version);
+    $act  = self::ACTIVE;
+    $ver  = build_version_condition($version, 'ms.app_version');
+
+    if ($melaPhase > 0) {
+        $ver .= " AND ms.mela_phase = {$melaPhase} AND ms.is_ssa = {$isSsa}";
+    }
+
+    $sent = "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1'";
+
+    return [
+        'fwdbank' =>
+            "{$act} AND ms.noscheme = '0' AND ms.forwarded_to_bank IS NOT NULL
+             {$cond['excluded_case_from_fwd_bank']} {$ver}",
+
+        'applicationreceived' =>
+            "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
+                       WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
+                       GROUP BY m.member_id)
+             AND {$act} AND ms.noscheme = '0' {$ver}",
+
+        'applicationinprogress' =>
+            "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '0' {$ver}",
+
+        'applicationinrejected' => "{$act} {$cond['rejected']} {$ver}",
+
+        'applicationinnotinterested' => "{$act} {$cond['rejected_after_approved_and']} {$ver}",
+
+        'ApplicationsSanction' =>
+            "{$act} AND (ms.sention_status = '1' {$cond['rejected_after_approved_or']}) {$ver}",
+
+        'loanapplication' =>
+            "{$sent} AND ms.radiobuttonStatus {$cond['loan_sanction_bank_in']} {$ver}",
+
+        'honorariumGivenList' => "{$sent} {$cond['honorarium_given']} {$ver}",
+        'trainingapplication' => "{$sent} {$cond['training_given']} {$ver}",
+        'employmentapplication' => "{$sent} {$cond['wage_in']} {$ver}",
+
+        'UnattendedAppli' =>
+            "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
+                       WHERE NOT EXISTS (SELECT 1 FROM member_schemes x
+                                         WHERE x.member_id = m.member_id
+                                           AND x.member_scheme_active = '1' AND x.sent_approve = '1')
+                         AND m.member_scheme_active = '1' AND m.noscheme = '0'
+                       GROUP BY m.member_id)
+             AND {$act} AND ms.sent_approve = '0' AND ms.reject_status = '0'
+             AND ms.noscheme = '0' {$ver}",
+
+        'LoanDisbursed' =>
+            "{$act} AND ms.radiobuttonStatus {$cond['loan_disbursed_bank_in']} {$ver}",
+
+        // Loan sanctioned / disbursed at department level (mostly dept id 9 and 21)
+        'LoanApplicationByDept' =>
+            "ms.radiobuttonStatus {$cond['loan_sanction_dept_in']} AND {$act} AND ms.noscheme = '0' {$ver}",
+        'LoanDisbursedByDept' =>
+            "ms.radiobuttonStatus {$cond['loan_disbursed_in_dept']} AND {$act} AND ms.noscheme = '0' {$ver}",
+
+        'applicationinrejectedbybank' =>
+            "{$act} AND ms.forwarded_to_bank IS NOT NULL
+             {$cond['rejected_after_fwd_to_bank_and']} {$cond['and_not']} {$ver}",
+
+        'ApplicationsSanction_no_action' =>
+            "{$act} AND ms.sention_status = '1' AND ms.radiobuttonStatus IS NULL
+             AND ms.forwarded_to_bank IS NULL {$ver}",
+
+        'fwdbank_no_action' =>
+            "{$act} AND ms.sention_status = '1' AND ms.forwarded_to_bank IS NOT NULL
+             AND ms.radiobuttonStatus IS NULL {$ver}",
+
+        'pending_disbursal' =>
+            "{$act} AND ms.sention_status = '1'
+             AND ms.radiobuttonStatus {$cond['pending_disbursal_bank_in']} {$ver}",
+    ];
+}
+
+/**
+ * REPLACES getDepartmentWise() of SuperAdminModel_department_additions.php (same report).
+ *
+ * @return list<array<string,mixed>> department rows (sorted) + one "Total" row.
+ *                                   Keys: departmentid, department + DEPARTMENT_COLUMNS
+ */
+public function getDepartmentWise(string $version, int $melaPhase = 0, int $isSsa = 0): array
+{
+    $wheres   = $this->departmentReportWheres($version, $melaPhase, $isSsa);
+    $fromDept = 'member_schemes ms INNER JOIN departments_list dl ON ms.newdepart_id = dl.id';
+
+    $branches = [
+        // every active department, so departments with no applications still appear
+        '_all' => [
+            'district' => 'dl.name',          // runReport() aliases this as "District"; renamed below
+            'id'       => 'dl.id',
+            'expr'     => '0',
+            'from'     => 'departments_list dl',
+            'where'    => "dl.status = '1'",
+            'group'    => 'dl.id, dl.name',
+        ],
+    ];
+
+    foreach (self::DEPARTMENT_COLUMNS as $column) {
+        $branches[$column] = [
+            'district' => 'dl.name',
+            'id'       => 'MAX(dl.id)',
+            'expr'     => 'COUNT(DISTINCT ms.member_id)',
+            // the old query also joined `district` for this one column
+            'from'     => $column === 'UnattendedAppli'
+                ? $fromDept . ' INNER JOIN district d ON ms.district_id = d.id'
+                : $fromDept,
+            'where'    => $wheres[$column],
+            'group'    => 'dl.name',
+        ];
+    }
+
+    $rows = $this->runReport(self::DEPARTMENT_COLUMNS, $branches, '');
+
+    return $this->namedRowsWithTotal($rows, self::DEPARTMENT_COLUMNS, 'department', 'departmentid');
+}
+
+// ----------------------------------------------------------------------
+// Department dashboard
+// ----------------------------------------------------------------------
+
+public function getDepartmentName(string $departmentId): ?string
+{
+    $row = $this->db->query('SELECT name FROM departments_list WHERE id = ?', [$departmentId])->getRowArray();
+
+    return $row['name'] ?? null;
+}
+
+/**
+ * Numbers on the department dashboard, calculated with the department report rules.
+ * (The old controller left $application_private_employeement undefined for every department except 13.)
+ *
+ * @return array<string,int>
+ */
+public function getDepartmentDashboard(string $departmentId, string $version): array
+{
+    $wheres = $this->departmentReportWheres($version, 0, 0);
+    $ver    = build_version_condition($version, 'ms.app_version');
+
+    $count = function (string $column) use ($wheres, $departmentId): int {
+        $from = 'member_schemes ms'
+              . ($column === 'UnattendedAppli' ? ' INNER JOIN district d ON ms.district_id = d.id' : '');
+
+        return $this->countQuery(
+            "SELECT COUNT(DISTINCT ms.member_id) AS total FROM {$from}
+             WHERE ms.newdepart_id = ? AND ({$wheres[$column]})",
+            [$departmentId]
+        );
+    };
+
+    $received = $count('applicationreceived');
+
+    return [
+        'scheme_count'                 => $received,   // the old scheme_count_in_department() is the same first-scheme count
+        'application_received'         => $received,
+        'application_received_unattened' => $count('UnattendedAppli'),
+        'application_inprogress'       => $count('applicationinprogress'),
+        'application_rejected'         => $count('applicationinrejected'),
+        'application_sanction'         => $count('ApplicationsSanction'),
+        'application_private_employeement' => $departmentId === '13'
+            ? $this->countQuery(
+                "SELECT COUNT(DISTINCT ms.member_id) AS total FROM member_schemes ms
+                 WHERE ms.newdepart_id = ? AND ms.member_scheme_active = '1'
+                   AND ms.sention_status = '1' AND ms.sent_approve = '1' AND ms.newschm_id = '69' {$ver}",
+                [$departmentId]
+            )
+            : 0,
+    ];
+}
+
+/**
+ * One row per scheme of a department (old scheme_department_wise()).
+ * Same counting rules as the old query, including its own definitions for rejected / approved / subsidy.
+ * New: "not interested" is calculated (the old query never selected it, so that column was always empty).
+ *
+ * @return list<array<string,mixed>>
+ */
+public function getSchemeReportByDepartment(string $departmentId, string $version): array
+{
+    $cond     = get_ms_conditions($version);
+    $verInner = build_version_condition($version);
+    $verOuter = build_version_condition($version, 'ms.app_version');
+    $sent     = "ms.sent_approve = '1' AND ms.sention_status = '1'";
+
+    $count    = static fn(string $when): string => "COALESCE(SUM(CASE WHEN {$when} THEN 1 ELSE 0 END), 0)";
+    $caseWhen = static fn(string $fragment): string => "COALESCE(SUM(CASE {$fragment} THEN 1 ELSE 0 END), 0)";
+
+    $metrics = [
+        'applicationreceived'          => $count('f1.min_id IS NOT NULL'),
+        'UnattendedAppli'              => $count("f2.min_id IS NOT NULL AND ms.sent_approve = '0' AND ms.reject_status = '0'"),
+        'applicationinprogress'        => $count("ms.sent_approve = '1' AND ms.sention_status = '0'"),
+        'ApplicationsSanction'         => $count($sent),
+        'ApplicationsPendingDept'      => $count("{$sent} AND ms.radiobuttonStatus IS NULL AND ms.forwarded_to_bank IS NULL"),
+        'ApplicationsPendingDisburse'  => $count("{$sent} AND ms.radiobuttonStatus {$cond['pending_disbursal_bank_in']}"),
+        'applicationinrejected'        => $count("ms.reject_status = '1'"),
+        'applicationinNotInterested'   => $caseWhen($cond['rejected_after_approved_when']),
+        'applicationinrejectedbybank'  => $count("ms.radiobuttonStatus = '5' AND ms.forwarded_to_bank IS NOT NULL AND ms.reject_status = '1'"),
+        'fwdbank'                      => $count('ms.forwarded_to_bank IS NOT NULL'),
+        'bankpending'                  => $count('ms.forwarded_to_bank IS NOT NULL AND ms.radiobuttonStatus IS NULL'),
+        'loanapplication'              => $count("{$sent} AND ms.radiobuttonStatus {$cond['loan_sanction_bank_in']}"),
+        'LoanDisbursed_1st'            => $count("ms.radiobuttonStatus {$cond['loan_disbursed_bank_in']}"),
+        'employmentapplication'        => $count("{$sent} AND ms.radiobuttonStatus IN ('2','9')"),
+        'trainingcompletedapplication' => $count("{$sent} AND (ms.radiobuttonStatus = '4' OR ms.training_honorarium_status IN ('2'))"),
+        'trainingstartedapplication'   => $count("{$sent} AND ms.training_honorarium_status IN ('1')"),
+        'honorariumGivenList'          => $count("{$sent} AND (ms.radiobuttonStatus = '6' OR ms.training_honorarium_status IN ('3'))"),
+        'purchasing_done_1st'          => $count("{$sent} AND ms.radiobuttonStatus IN ('1','12','13','14','15','16')"),
+        'LoanDisbursed_2nd'            => $count("ms.radiobuttonStatus IN ('15','16')"),
+        'subsidy_released_1st'         => $count("ms.radiobuttonStatus IN ('13')"),
+        'purchasing_done_2nd'          => $count("ms.radiobuttonStatus IN ('14')"),
+        'subsidy_released_2nd'         => $count("ms.radiobuttonStatus IN ('16')"),
+        'assets_released'              => $count("ms.radiobuttonStatus IN ('17')"),
+        'finial_benefit_given'         => $count("ms.is_final_benefit = '1'"),
+        'job_joined'                   => $count("ms.radiobuttonStatus = '9'"),
+    ];
+
+    $select = [];
+
+    foreach ($metrics as $alias => $expr) {
+        $select[] = "{$expr} AS {$alias}";
+    }
+
+    $sql = "SELECT sl.scheme_name, dl.name AS department_name, ms.newschm_id, ms.newdepart_id,
+                   " . implode(",\n                   ", $select) . "
+            FROM member_schemes ms
+            LEFT JOIN (
+                SELECT MIN(m.id) AS min_id
+                FROM member_schemes m
+                WHERE m.member_scheme_active = '1' AND m.noscheme = '0' {$verInner}
+                GROUP BY m.member_id
+            ) f1 ON f1.min_id = ms.id
+            LEFT JOIN (
+                SELECT MIN(m.id) AS min_id
+                FROM member_schemes m
+                WHERE NOT EXISTS (
+                        SELECT 1 FROM member_schemes x
+                        WHERE x.member_id = m.member_id
+                          AND x.member_scheme_active = '1' AND x.sent_approve = '1'
+                      )
+                  AND m.member_scheme_active = '1' AND m.noscheme = '0' {$verInner}
+                GROUP BY m.member_id
+            ) f2 ON f2.min_id = ms.id
+            INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
+            INNER JOIN departments_list dl ON dl.id = ms.newdepart_id
+            WHERE ms.newdepart_id = ? AND ms.member_scheme_active = '1' AND ms.noscheme = '0' {$verOuter}
+            GROUP BY ms.newschm_id, ms.newdepart_id, sl.scheme_name, dl.name
+            ORDER BY applicationreceived DESC";
+
+    $rows = $this->db->query($sql, [$departmentId])->getResultArray();
+
+    foreach ($rows as &$row) {
+        foreach (array_keys($metrics) as $alias) {
+            $row[$alias] = (int) ($row[$alias] ?? 0);
+        }
+    }
+    unset($row);
+
+    return $rows;
+}
+
+/** @return list<array{id:int|string,schemename:string,total:int|string}> */
+public function getDepartmentSchemeCounts(string $departmentId, string $version): array
+{
+    $ver   = build_version_condition($version, 'ms.app_version');
+    $first = self::FIRST_SCHEME_JOIN;
+
+    $sql = "SELECT id, schemename, SUM(total) AS total
+            FROM (
+                SELECT id, scheme_name AS schemename, 0 AS total
+                FROM scheme_list WHERE department_id = ? AND status = '1'
+
+                UNION ALL
+
+                SELECT sl.id, sl.scheme_name, COUNT(DISTINCT ms.member_id)
+                FROM member_schemes ms
+                INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
+                {$first}
+                WHERE ms.member_scheme_active = '1' AND ms.noscheme = '0'
+                  AND ms.newdepart_id = ? AND sl.status = '1' {$ver}
+                GROUP BY sl.id, sl.scheme_name
+            ) tb
+            GROUP BY id, schemename
+            ORDER BY schemename DESC";
+
+    return $this->db->query($sql, [$departmentId, $departmentId])->getResultArray();
+}
+
+/**
+ * District wise counts inside one department (optionally one scheme).
+ * Uses exactly the member wise report rules (memberReportWheres) + the department / scheme filter.
+ *
+ * @return list<array<string,mixed>> district rows (sorted) + one "Total" row
+ */
+public function getDepartmentDistrictWise(string $departmentId, string $schemeId, string $version): array
+{
+    $wheres = $this->memberReportWheres($version, 0, 0)['wheres'];
+
+    $filter = ' AND ms.newdepart_id = ' . $this->db->escape($departmentId);
+
+    if ($schemeId !== '') {
+        $filter .= ' AND ms.newschm_id = ' . $this->db->escape($schemeId);
+    }
+
+    $columns  = array_keys($wheres);
+    $branches = [
+        // every district, also those without applications
+        '_all' => [
+            'district' => 'd.dist_name',
+            'id'       => 'MAX(d.id)',
+            'expr'     => '0',
+            'from'     => 'district d',
+            'group'    => 'd.dist_name',
+        ],
+    ];
+
+    foreach ($wheres as $metric => $where) {
+        $branches[$metric] = [
+            'district' => 'd.dist_name',
+            'expr'     => $metric === 'FamilySurveyed' ? 'COUNT(DISTINCT ms.family_id)' : 'COUNT(DISTINCT ms.member_id)',
+            'from'     => self::MS_FROM,
+            'where'    => "({$where}) {$filter}",
+            'group'    => 'd.dist_name',
+        ];
+    }
+
+    $rows = $this->runReport($columns, $branches, "WHERE District <> 'TEST DISTRICT'");
+
+    return $this->finalise($rows, $columns, static fn(array $r): array => $r);
+}
+
+// ----------------------------------------------------------------------
+// Shared count list (view-count-list)
+// ----------------------------------------------------------------------
+
+/**
+ * REPLACES getApplicationList() of SuperAdminModel_district_dashboard_additions.php.
+ * Same as before, plus a scheme filter and a choice of rule set:
+ *   $source 'member' = columns of the member / district reports (memberReportWheres)
+ *   $source 'dept'   = columns of the department wise report   (departmentReportWheres)
+ *
+ * @param int $fType 1 = one row per family, 2 = one row per application
+ * @return array{rows:list<array<string,mixed>>,total:int}
+ */
 public function getApplicationList(
-    string $districtId,
-    string $departmentId,
-    string $metric,
-    int $fType,
-    string $version,
-    int $melaPhase,
-    int $isSsa,
-    int $page,
-    int $perPage
-): array {
-    $wheres = $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'];
+        string $districtId,
+        string $departmentId,
+        string $metric,
+        int $fType,
+        string $version,
+        int $melaPhase,
+        int $isSsa,
+        int $page,
+        int $perPage,
+        string $schemeId = '',
+        string $source = 'member'
+    ): array
+{
+    $wheres = $source === 'dept'
+        ? $this->departmentReportWheres($version, $melaPhase, $isSsa)
+        : $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'];
 
     if (! isset($wheres[$metric])) {
         return ['rows' => [], 'total' => 0];
     }
 
-    $where = $wheres[$metric];
+    $where = '(' . $wheres[$metric] . ')';
 
     if ($districtId !== '') {
         $where .= ' AND ms.district_id = ' . $this->db->escape($districtId);
@@ -2958,6 +3373,10 @@ public function getApplicationList(
 
     if ($departmentId !== '') {
         $where .= ' AND ms.newdepart_id = ' . $this->db->escape($departmentId);
+    }
+
+    if ($schemeId !== '') {
+        $where .= ' AND ms.newschm_id = ' . $this->db->escape($schemeId);
     }
 
     $from = 'member_schemes ms
@@ -2971,7 +3390,6 @@ public function getApplicationList(
     $offset = max(0, ($page - 1) * $perPage);
 
     if ($fType === 1) {
-        // one row per family (the old list used GROUP BY family_id)
         $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
 
         $sql = "SELECT MIN(fd.name) AS name, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
