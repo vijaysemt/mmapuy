@@ -14,8 +14,9 @@ $columns = [
     ['Total rejected applications pending for approval / disapproval at ADC level', 'adc_pending'],
 ];
 
-// Page opened when a bank name is clicked (old: Super_admin/branch_wise_count). Adjust to your route.
-$bankLink = site_url('super-admin/branch-wise-count');
+// A bank name opens its branches (old: Super_admin/branch_wise_count); every count opens the shared count list.
+$bankLink  = site_url('super-admin/branch-wise-count');
+$countLink = site_url('super-admin/view-count-list');
 ?>
 
 <div class="dashboard-heading">
@@ -74,7 +75,7 @@ $bankLink = site_url('super-admin/branch-wise-count');
 
                             <td>
                                 <?php if ($row['id'] !== ''): ?>
-                                    <a href="<?= $bankLink . '?' . http_build_query(['b' => $row['id'], 'v' => $version]) ?>">
+                                    <a href="<?= $bankLink . '?' . http_build_query(['b' => $row['id'], 'd' => $row['district_id'], 'v' => $version]) ?>">
                                         <?= esc($row['bankname']) ?>
                                     </a>
                                 <?php else: ?>
@@ -83,7 +84,23 @@ $bankLink = site_url('super-admin/branch-wise-count');
                             </td>
 
                             <?php foreach ($columns as [$label, $key]): ?>
-                                <td><?= esc((string) $row[$key]) ?></td>
+                                <td>
+                                    <?php if ((int) $row[$key] > 0): ?>
+                                        <a href="<?= $countLink . '?' . http_build_query([
+                                                        'src'        => 'bank',
+                                                        'metric'     => $key,
+                                                        'bank_id'    => $row['id'],
+                                                        'dist_id'    => $row['district_id'],
+                                                        'f_type'     => 2,
+                                                        'v'          => $version,
+                                                        'mela_phase' => $selected_mela_phase,
+                                                    ]) ?>">
+                                            <?= esc((string) $row[$key]) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <?= esc((string) $row[$key]) ?>
+                                    <?php endif; ?>
+                                </td>
                             <?php endforeach; ?>
                         </tr>
                     <?php endforeach; ?>

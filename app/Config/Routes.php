@@ -106,7 +106,9 @@ $routes->group('super-admin', static function ($routes) {
     $routes->get('department-dashboard',       'SuperAdminController::departmentDashboard');       // ?de=5&v=   (department name in the department report)
 $routes->get('department-scheme-report',   'SuperAdminController::departmentSchemeReport');    // ?de=5&v=
 $routes->get('department-scheme-list',     'SuperAdminController::departmentSchemeList');      // ?de=5&v=
-$routes->get('department-district-list',   'SuperAdminController::departmentDistrictList');  
+$routes->get('department-district-list',   'SuperAdminController::departmentDistrictList'); 
+
+$routes->get('branch-wise-count', 'SuperAdminController::branchWiseCount'); 
 
 
     $routes->get('search-by-family-id', 'SuperAdminController::searchByFamilyId');

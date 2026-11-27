@@ -15,15 +15,18 @@ if ($version !== '2') {
     $textColumns[] = ['Mela Phase', 'mela_phase'];
 }
 
+// [header, key, metric of the shared count list (src=bank)]
 $numberColumns = [
-    ['Total applications forwarded to bank',                    'Applications_forwarded_to_bank'],
-    ['Total applications forwarded to bank no action taken',    'Applications_forwarded_to_bank_no_action'],
-    ['Total applications loan sanction',                        'Applications_loan_sanctioned'],
-    ['Total applications loan disbursed',                       'Applications_loan_disbursed'],
-    ['Total applications pending for disbursal',                'Applications_loan_disbursed_no_action'],
-    ['Total applications rejected by bank',                     'Applications_Rejected_by_bank'],
-    ['Total applications pending at adc',                       'adc_pending'],
+    ['Total applications forwarded to bank',                    'Applications_forwarded_to_bank',           'Applicationsforwardedtobank'],
+    ['Total applications forwarded to bank no action taken',    'Applications_forwarded_to_bank_no_action', 'ApplicationsPending'],
+    ['Total applications loan sanction',                        'Applications_loan_sanctioned',             'Applicationsloansanction'],
+    ['Total applications loan disbursed',                       'Applications_loan_disbursed',              'Applicationsloandisbursed'],
+    ['Total applications pending for disbursal',                'Applications_loan_disbursed_no_action',    'disbursal_pending'],
+    ['Total applications rejected by bank',                     'Applications_Rejected_by_bank',            'ApplicationsRejectedbybank'],
+    ['Total applications pending at adc',                       'adc_pending',                              'adc_pending'],
 ];
+
+$countLink = site_url('super-admin/view-count-list');
 
 $colCount = 1 + count($textColumns) + count($numberColumns);
 ?>
@@ -81,8 +84,30 @@ $colCount = 1 + count($textColumns) + count($numberColumns);
                         <tr class="<?= $isTotal ? 'fw-bold table-light' : '' ?>">
                             <td><?= $isTotal ? '' : $sr++ ?></td>
 
-                            <?php foreach ([...$textColumns, ...$numberColumns] as [$label, $key]): ?>
+                            <?php foreach ($textColumns as [$label, $key]): ?>
                                 <td><?= esc((string) ($row[$key] ?? '')) ?></td>
+                            <?php endforeach; ?>
+
+                            <?php foreach ($numberColumns as [$label, $key, $metric]): ?>
+                                <td>
+                                    <?php if ((int) $row[$key] > 0): ?>
+                                        <a href="<?= $countLink . '?' . http_build_query([
+                                                        'src'        => 'bank',
+                                                        'metric'     => $metric,
+                                                        'bank_id'    => $row['bank_id'],
+                                                        'branch_id'  => $row['branch_id'],
+                                                        'dist_id'    => $row['district_id'],
+                                                        'mp'         => $row['mela_phase_raw'],
+                                                        'f_type'     => 2,
+                                                        'v'          => $version,
+                                                        'mela_phase' => $selected_mela_phase,
+                                                    ]) ?>">
+                                            <?= esc((string) $row[$key]) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <?= esc((string) $row[$key]) ?>
+                                    <?php endif; ?>
+                                </td>
                             <?php endforeach; ?>
                         </tr>
                     <?php endforeach; ?>
