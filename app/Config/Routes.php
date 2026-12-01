@@ -100,15 +100,20 @@ $routes->group('super-admin', static function ($routes) {
     $routes->get('district-department-list', 'SuperAdminController::districtDepartmentList'); // ?dcode=02&f_type=1|2&v=
     $routes->get('district-scheme-list',     'SuperAdminController::districtSchemeList');
     $routes->get('district-rejected-list',   'SuperAdminController::districtRejectedList');
-    $routes->get('view-count-list',        'SuperAdminController::viewCountList');  
+    $routes->get('view-count-list',        'SuperAdminController::viewCountList');
 
 
     $routes->get('department-dashboard',       'SuperAdminController::departmentDashboard');       // ?de=5&v=   (department name in the department report)
-$routes->get('department-scheme-report',   'SuperAdminController::departmentSchemeReport');    // ?de=5&v=
-$routes->get('department-scheme-list',     'SuperAdminController::departmentSchemeList');      // ?de=5&v=
-$routes->get('department-district-list',   'SuperAdminController::departmentDistrictList'); 
+    $routes->get('department-scheme-report',   'SuperAdminController::departmentSchemeReport');    // ?de=5&v=
+    $routes->get('department-scheme-list',     'SuperAdminController::departmentSchemeList');      // ?de=5&v=
+    $routes->get('department-district-list',   'SuperAdminController::departmentDistrictList');
 
-$routes->get('branch-wise-count', 'SuperAdminController::branchWiseCount'); 
+    $routes->get('district-wise-count', 'SuperAdminController::districtWiseCount');
+
+    $routes->get('branch-wise-count', 'SuperAdminController::branchWiseCount');
+
+
+    $routes->get('adc-request-report', 'SuperAdminController::adcRequestReport');
 
 
     $routes->get('search-by-family-id', 'SuperAdminController::searchByFamilyId');

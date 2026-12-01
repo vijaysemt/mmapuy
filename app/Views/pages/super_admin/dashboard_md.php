@@ -110,40 +110,41 @@ $renderMela = function (
     </li>
 
     <?php if ($dashboardVersion === '1'): ?>
-        <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-adc"
-                data-group="adc" type="button">ADC Submissions</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-mela"
-                data-group="mela" type="button">Mela Phases</button>
-        </li>
+
+
         <li class="nav-item">
             <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-families"
                 data-group="families" type="button">Families</button>
         </li>
         <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-members"
-                data-group="members" type="button">Members</button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-mela"
+                data-group="mela" type="button">Mela Phases</button>
         </li>
-        <li class="nav-item">
+        <!-- <li class="nav-item">
             <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-applications"
                 data-group="applications" type="button">Applications</button>
-        </li>
+        </li> -->
     <?php endif; ?>
-
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-members"
+            data-group="members" type="button">Members Records</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-adc"
+            data-group="adc" type="button">ADC Submissions</button>
+    </li>
     <li class="nav-item">
         <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-reported"
             data-group="reported" type="button">Reported Families</button>
     </li>
 
-    <?php if ($dashboardVersion === '1'): ?>
-        <!-- Static tab: no data-group, so nothing is loaded from the API -->
-        <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-tools"
-                type="button">Reports &amp; Tools</button>
-        </li>
-    <?php endif; ?>
+
+    <!-- Static tab: no data-group, so nothing is loaded from the API -->
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-tools"
+            type="button">Reports &amp; Tools</button>
+    </li>
+
 
     <li class="ms-auto">
         <button class="btn btn-outline-secondary btn-sm" id="refreshTab" type="button">
@@ -171,7 +172,7 @@ $renderMela = function (
                 <?= $renderCard('Bank', 'administration.banks', 'Active banks', 'bi-bank', 'info', site_url('super-admin/bank-dashboard?v=' . $dashboardVersion)) ?>
 
                 <?= $renderCard('Scheme Reports', 'administration.schemes', 'Active schemes', 'bi-list-check', 'info', site_url('super-admin/scheme-report-dashboard?v=' . $dashboardVersion)) ?>
-                
+
                 <!-- <?php if ($dashboardVersion === '1'): ?>
                     <div class="col-xl-3 col-md-6">
                         <div class="stat-card mela-card">
@@ -199,7 +200,15 @@ $renderMela = function (
                         <?= $renderCard('Search Family', null, 'Search family details', 'bi-search', 'primary', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
                         <?= $renderCard('Employment through HKRN', 'administration.joined_hkrn_applications', 'एच.के.आर.एन. के माध्यम से रोजगार', 'bi-briefcase-fill', 'primary', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
                         <?= $renderCard('Harhit Approved Applications', 'administration.approved_harhit_applications', 'हरहित स्वीकृत आवेदन', 'bi-patch-check-fill', 'success', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
-                        <?= $renderCard('NPA Mark Count', 'administration.npa_marked', 'NPA marked applications', 'bi-exclamation-triangle', 'warning', null, 'navigation-card') ?>
+                        <?= $renderCard(
+                            'NPA Mark Count',
+                            'administration.npa_marked',
+                            'NPA marked applications',
+                            'bi-exclamation-triangle',
+                            'warning',
+                            site_url('super-admin/district-wise-count?stat=administration.npa_marked&v=' . $dashboardVersion),
+                            'navigation-card'
+                        ) ?>
                     </div>
                 </div>
 
@@ -253,35 +262,8 @@ $renderMela = function (
 
     <?php if ($dashboardVersion === '1'): ?>
 
-        <!-- ===================== ADC SUBMISSIONS ===================== -->
-        <div class="tab-pane fade" id="pane-adc" data-pane="adc">
 
-            <div class="pane-status"></div>
 
-            <div class="dashboard-section section-blue">
-
-                <h4 class="dashboard-section-title">ADC Submissions</h4>
-
-                <div class="row g-4">
-                    <?php
-                    $link = base_url('super-admin/search-by-family-id?v=1');
-
-                    $adcCards = [
-                        ['Pending for decision regarding approve/disapprove of rejected cases', 'administration.rejection_pending', 'अस्वीकृत मामलों के अनुमोदन/अस्वीकृति के संबंध में निर्णय के लिए लंबित', 'bi-hourglass-split'],
-                        ['Rejected cases approved by ADC', 'administration.rejection_approved', 'एडीसी द्वारा स्वीकृत किये गए अस्वीकृत मामले', 'bi-check-circle-fill'],
-                        ['Rejected cases disapproved by ADC', 'administration.rejection_disapproved', 'एडीसी द्वारा अस्वीकृत किये गए अस्वीकृत मामले', 'bi-x-circle-fill'],
-                        ['Pending for decision regarding approve/disapprove of Not interested cases', 'administration.not_interested_pending', 'अनिच्छुक मामलों को स्वीकृत/अस्वीकृत करने के संबंध में निर्णय हेतु लंबित', 'bi-clock-history'],
-                        ['Not interested cases approved by ADC', 'administration.not_interested_approved', 'एडीसी द्वारा स्वीकृत गैर इच्छुक मामले', 'bi-hand-thumbs-up-fill'],
-                        ['Not interested cases disapproved by ADC', 'administration.not_interested_disapproved', 'एडीसी द्वारा अस्वीकृत मामलों में कोई दिलचस्पी नहीं है', 'bi-hand-thumbs-down-fill'],
-                    ];
-                    ?>
-
-                    <?php foreach ($adcCards as [$title, $key, $sub, $icon]): ?>
-                        <?= $renderCard($title, $key, $sub, $icon, 'primary', $link, 'navigation-card') ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
 
 
         <!-- ===================== MELA PHASES ===================== -->
@@ -336,48 +318,23 @@ $renderMela = function (
                     ];
                     ?>
 
+
                     <?php foreach ($familyCards as $key => $label): ?>
-                        <?= $renderCard($label, 'families.' . $key, 'MMAPUY 1.0', 'bi-people', 'primary') ?>
+                        <?= $renderCard(
+                            $label,
+                            'families.' . $key,
+                            'MMAPUY 1.0',
+                            'bi-people',
+                            'primary',
+                            site_url('super-admin/district-wise-count?stat=' . urlencode('families.' . $key) . '&v=' . $dashboardVersion)
+                        ) ?>
                     <?php endforeach; ?>
                 </div>
             </div>
         </div>
 
 
-        <!-- ===================== MEMBERS ===================== -->
-        <div class="tab-pane fade" id="pane-members" data-pane="members">
 
-            <div class="pane-status"></div>
-
-            <div class="dashboard-section section-purple">
-
-                <h4 class="dashboard-section-title">Member Statistics</h4>
-
-                <div class="row g-4">
-                    <?php
-                    $memberCards = [
-                        'eligible_members'          => 'Eligible Members',
-                        'profiled_members'          => 'Total Member Surveyed',
-                        'inprogress_members'        => 'Total applications in-progress members',
-                        'unattended_members'        => 'Total members unattended',
-                        'applications_received'     => 'Total members surveyed (forwarded to department)',
-                        'noscheme_members'          => 'Members opting for no scheme',
-                        'sanctioned_members'        => 'Total members applications approved',
-                        'forwarded_to_bank_members' => 'Total members applications forwarded to bank',
-                        'loan_sanction_members'     => 'Total member loan applications sanctioned',
-                        'loan_disbursed_members'    => 'Total member loan applications disbursed',
-                        'rejected_member'           => 'Total members applications rejected',
-                        'not_interested_member'     => 'Total members applications not interested',
-                        'not_trace_member'          => 'Total members applications not traceable',
-                    ];
-                    ?>
-
-                    <?php foreach ($memberCards as $key => $label): ?>
-                        <?= $renderCard($label, 'members.' . $key, 'MMAPUY 1.0', 'bi-person', 'info') ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
 
 
         <!-- ===================== APPLICATIONS ===================== -->
@@ -399,15 +356,151 @@ $renderMela = function (
                     ?>
 
                     <?php foreach ($applicationCards as $key => $label): ?>
-                        <?= $renderCard($label, 'applications.' . $key, 'MMAPUY 1.0', 'bi-file-earmark-text', 'success') ?>
+                        <?= $renderCard(
+                            $label,
+                            'applications.' . $key,
+                            'MMAPUY 1.0',
+                            'bi-file-earmark-text',
+                            'success',
+                            site_url('super-admin/district-wise-count?stat=' . urlencode('applications.' . $key) . '&v=' . $dashboardVersion)
+                        ) ?>
                     <?php endforeach; ?>
                 </div>
             </div>
         </div>
 
     <?php endif; ?>
+    <!-- ===================== ADC SUBMISSIONS ===================== -->
+    <div class="tab-pane fade" id="pane-adc" data-pane="adc">
 
+        <div class="pane-status"></div>
 
+        <div class="dashboard-section section-blue">
+
+            <h4 class="dashboard-section-title">ADC Submissions</h4>
+
+            <div class="row g-4">
+                <?php
+                // link to the shared ADC report page
+                $adcLink = static fn(string $status, int $type, string $group = 'district'): string =>
+                site_url('super-admin/adc-request-report') . '?' . http_build_query([
+                    'status' => $status,
+                    'type'   => $type,
+                    'group'  => $group,
+                    'v'      => $dashboardVersion,
+                ]);
+
+                // [title, data-stat, hindi, icon, link]
+                $adcCards = [
+                    [
+                        'DistrictWise - Pending for decision regarding approve/disapprove of rejected cases',
+                        'administration.rejection_pending',
+                        'अस्वीकृत मामलों के अनुमोदन/अस्वीकृति के संबंध में निर्णय के लिए लंबित',
+                        'bi-hourglass-split',
+                        $adcLink('pending', 1)
+                    ],
+                    [
+                        'Rejected cases approved by ADC',
+                        'administration.rejection_approved',
+                        'एडीसी द्वारा स्वीकृत किये गए अस्वीकृत मामले',
+                        'bi-check-circle-fill',
+                        $adcLink('approved', 1)
+                    ],
+                    [
+                        'Rejected cases disapproved by ADC',
+                        'administration.rejection_disapproved',
+                        'एडीसी द्वारा अस्वीकृत किये गए अस्वीकृत मामले',
+                        'bi-x-circle-fill',
+                        $adcLink('disapproved', 1)
+                    ],
+
+                    [
+                        'DistrictWise - Pending for decision regarding approve/disapprove of Not interested cases',
+                        'administration.not_interested_pending',
+                        'अनिच्छुक मामलों को स्वीकृत/अस्वीकृत करने के संबंध में निर्णय हेतु लंबित',
+                        'bi-clock-history',
+                        $adcLink('pending', 2)
+                    ],
+                    [
+                        'Not interested cases approved by ADC',
+                        'administration.not_interested_approved',
+                        'एडीसी द्वारा स्वीकृत गैर इच्छुक मामले',
+                        'bi-hand-thumbs-up-fill',
+                        $adcLink('approved', 2)
+                    ],
+                    [
+                        'Not interested cases disapproved by ADC',
+                        'administration.not_interested_disapproved',
+                        'एडीसी द्वारा अस्वीकृत मामलों में कोई दिलचस्पी नहीं है',
+                        'bi-hand-thumbs-down-fill',
+                        $adcLink('disapproved', 2)
+                    ],
+
+                    // the two department wise cards that were missing
+                    [
+                        'DepartmentWise - Pending for decision regarding approve/disapprove of rejected cases',
+                        'administration.rejection_pending',
+                        'अस्वीकृत मामलों के अनुमोदन/अस्वीकृति के संबंध में निर्णय के लिए लंबित',
+                        'bi-building',
+                        $adcLink('pending', 1, 'department')
+                    ],
+                    [
+                        'DepartmentWise - Pending for decision regarding approve/disapprove of Not interested cases',
+                        'administration.not_interested_pending',
+                        'अनिच्छुक मामलों को स्वीकृत/अस्वीकृत करने के संबंध में निर्णय हेतु लंबित',
+                        'bi-building',
+                        $adcLink('pending', 2, 'department')
+                    ],
+                ];
+                ?>
+
+                <?php foreach ($adcCards as [$title, $key, $sub, $icon, $link]): ?>
+                    <?= $renderCard($title, $key, $sub, $icon, 'primary', $link, 'navigation-card') ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+    <!-- ===================== MEMBERS ===================== -->
+    <div class="tab-pane fade" id="pane-members" data-pane="members">
+
+        <div class="pane-status"></div>
+
+        <div class="dashboard-section section-purple">
+
+            <h4 class="dashboard-section-title">Member Statistics</h4>
+
+            <div class="row g-4">
+                <?php
+                $memberCards = [
+                    'eligible_members'          => 'Eligible Members',
+                    'profiled_members'          => 'Total Member Surveyed',
+                    'inprogress_members'        => 'Total applications in-progress members',
+                    'unattended_members'        => 'Total members unattended',
+                    'applications_received'     => 'Total members surveyed (forwarded to department)',
+                    'noscheme_members'          => 'Members opting for no scheme',
+                    'sanctioned_members'        => 'Total members applications approved',
+                    'forwarded_to_bank_members' => 'Total members applications forwarded to bank',
+                    'loan_sanction_members'     => 'Total member loan applications sanctioned',
+                    'loan_disbursed_members'    => 'Total member loan applications disbursed',
+                    'rejected_member'           => 'Total members applications rejected',
+                    'not_interested_member'     => 'Total members applications not interested',
+                    'not_trace_member'          => 'Total members applications not traceable',
+                ];
+                ?>
+
+                <?php foreach ($memberCards as $key => $label): ?>
+                    <?= $renderCard(
+                        $label,
+                        'members.' . $key,
+                        'MMAPUY 1.0',
+                        'bi-person',
+                        'info',
+                        site_url('super-admin/district-wise-count?stat=' . urlencode('members.' . $key) . '&v=' . $dashboardVersion)
+                    ) ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
     <!-- ===================== REPORTED FAMILIES ===================== -->
     <div class="tab-pane fade" id="pane-reported" data-pane="reported">
 
@@ -418,34 +511,59 @@ $renderMela = function (
             <h4 class="dashboard-section-title">Reported Families</h4>
 
             <div class="row g-4">
-                <?= $renderCard('Income Mismatch', 'reported.income_mismatch', 'Reported families', 'bi-exclamation-triangle', 'warning') ?>
-                <?= $renderCard('Splitted Families', 'reported.splitted_families', 'Reported families', 'bi-diagram-2', 'danger') ?>
+                <?= $renderCard(
+                    'Income Mismatch',
+                    'reported.income_mismatch',
+                    'Reported families',
+                    'bi-exclamation-triangle',
+                    'warning',
+                    site_url('super-admin/district-wise-count?stat=reported.income_mismatch&v=' . $dashboardVersion)
+                ) ?>
+
+                <?= $renderCard(
+                    'Splitted Families',
+                    'reported.splitted_families',
+                    'Reported families',
+                    'bi-diagram-2',
+                    'danger',
+                    site_url('super-admin/district-wise-count?stat=reported.splitted_families&v=' . $dashboardVersion)
+                ) ?>
 
                 <?php if ($dashboardVersion === '2'): ?>
-                    <?= $renderCard('NPA Marked', 'reported.npa_marked', 'NPA applications', 'bi-bank', 'info') ?>
+                    <?= $renderCard(
+                        'NPA Marked',
+                        'reported.npa_marked',
+                        'NPA applications',
+                        'bi-bank',
+                        'info',
+                        site_url('super-admin/district-wise-count?stat=reported.npa_marked&v=' . $dashboardVersion)
+                    ) ?>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
 
-    <?php if ($dashboardVersion === '1'): ?>
-        <!-- ===================== REPORTS & TOOLS (static links) ===================== -->
-        <div class="tab-pane fade" id="pane-tools">
 
-            <div class="dashboard-section section-teal">
+    <!-- ===================== REPORTS & TOOLS (static links) ===================== -->
+    <div class="tab-pane fade" id="pane-tools">
 
-                <h4 class="dashboard-section-title">Reports &amp; Tools</h4>
+        <div class="dashboard-section section-teal">
 
-                <div class="row g-4">
-                    <?= $renderCard('Reports', null, 'Scheme-wise reports', 'bi-file-earmark-bar-graph', 'success', base_url('super-admin/schemewise-report?v=1'), 'navigation-card') ?>
-                    <?= $renderCard('Calling Status', null, 'View calling progress', 'bi-telephone', 'warning', base_url('super-admin/calling-status?v=1'), 'navigation-card') ?>
-                    <?= $renderCard('Historical Data', null, 'View historical records', 'bi-clock-history', 'info', base_url('super-admin/historical-data'), 'navigation-card') ?>
-                    <?= $renderCard('Docs Requests Count', null, 'View document requests', 'bi-file-earmark-text', 'danger', base_url('super-admin/docs-requests-dashboard?v=1'), 'navigation-card') ?>
-                </div>
+            <h4 class="dashboard-section-title">Reports &amp; Tools</h4>
+
+            <div class="row g-4">
+                <!-- <?= $renderCard('Reports', null, 'Scheme-wise reports', 'bi-file-earmark-bar-graph', 'success', base_url('super-admin/schemewise-report?v=1'), 'navigation-card') ?> -->
+
+                <!-- <?= $renderCard('Historical Data', null, 'View historical records', 'bi-clock-history', 'info', base_url('super-admin/historical-data'), 'navigation-card') ?> -->
+
+
+                <?= $renderCard('Calling Status', null, 'View calling progress', 'bi-telephone', 'warning', base_url('super-admin/calling-status?v=1'), 'navigation-card') ?>
+                <?= $renderCard('Docs Requests Count', null, 'View document requests', 'bi-file-earmark-text', 'danger', base_url('super-admin/docs-requests-dashboard?v=1'), 'navigation-card') ?>
             </div>
         </div>
-    <?php endif; ?>
+    </div>
+
 
 </div>
 

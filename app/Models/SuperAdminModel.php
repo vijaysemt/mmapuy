@@ -2083,163 +2083,7 @@ class SuperAdminModel extends Model
         ];
     }
 
-// ----------------------------------------------------------------------
-// BANK WISE
-// ----------------------------------------------------------------------
 
-    /**
-     * @return list<array<string,mixed>> bank rows (sorted) + one "Total" row. Keys: id, bankname + BANK_COLUMNS
-     */
-    // public function getAplicationsCountBankWise(
-    //     string $version,
-    //     string $districtId = '',
-    //     int $melaPhase = 0,
-    //     int $isSsa = 0
-    // ): array {
-    //     $cond = get_ms_conditions($version);
-    //     $ver  = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
-    //     $from = 'member_schemes ms INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id';
-
-    //     $metrics = $this->bankMetrics($cond, $ver, [
-    //         'fwd'       => 'Applicationsforwardedtobank',
-    //         'sanction'  => 'Applicationsloansanction',
-    //         'disbursed' => 'Applicationsloandisbursed',
-    //         'rejected'  => 'ApplicationsRejectedbybank',
-    //         'pending'   => 'disbursal_pending',
-    //         'no_action' => 'ApplicationsPending',
-    //     ]);
-
-    //     $branches = [];
-
-    //     foreach ($metrics as $column => [$expr, $where]) {
-    //         $branches[$column] = [
-    //             'district' => 'mb.Name',          // runReport() aliases this as "District"; renamed below
-    //             'id'       => 'MAX(mb.id)',
-    //             'expr'     => $expr,
-    //             'from'     => $from,
-    //             'where'    => $where,
-    //             'group'    => 'mb.Name',
-    //         ];
-    //     }
-
-    //     $rows = $this->runReport(self::BANK_COLUMNS, $branches, '');
-
-    //     $total = ['id' => '', 'bankname' => 'Total'];
-
-    //     foreach (self::BANK_COLUMNS as $c) {
-    //         $total[$c] = 0;
-    //     }
-
-    //     $out = [];
-
-    //     foreach ($rows as $r) {
-    //         $row = ['id' => (string) ($r['id'] ?? ''), 'bankname' => (string) ($r['District'] ?? '')];
-
-    //         foreach (self::BANK_COLUMNS as $c) {
-    //             $row[$c]    = (int) ($r[$c] ?? 0);
-    //             $total[$c] += $row[$c];
-    //         }
-
-    //         $out[] = $row;
-    //     }
-
-    //     usort($out, static fn(array $a, array $b): int => strcasecmp($a['bankname'], $b['bankname']));
-    //     $out[] = $total;
-
-    //     return $out;
-    // }
-
-// ----------------------------------------------------------------------
-// BRANCH WISE
-// ----------------------------------------------------------------------
-
-    /**
-     * One row per bank + branch + district (+ mela phase for version 1 / all versions).
-     *
-     * @return list<array<string,mixed>> rows + one "Total" row.
-     *         Keys: bankname, branch_name, district, mela_phase + BRANCH_COLUMNS
-     */
-    // public function getAplicationsCountBranchWise(
-    //     string $version,
-    //     string $districtId = '',
-    //     int $melaPhase = 0,
-    //     int $isSsa = 0
-    // ): array {
-    //     $cond      = get_ms_conditions($version);
-    //     $ver       = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
-    //     $withPhase = $version !== '2';   // same as the old group_by: version 2 has no mela phase column
-
-    //     $from = "member_schemes ms
-    //          INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id AND is_status = '1'
-    //          INNER JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch
-    //          INNER JOIN district d ON d.id = ms.district_id";
-
-    //     $group = 'mb.Name, bdn.Name, d.dist_name' . ($withPhase ? ', ms.mela_phase' : '');
-
-    //     $metrics = $this->bankMetrics($cond, $ver, [
-    //         'fwd'       => 'Applications_forwarded_to_bank',
-    //         'sanction'  => 'Applications_loan_sanctioned',
-    //         'disbursed' => 'Applications_loan_disbursed',
-    //         'rejected'  => 'Applications_Rejected_by_bank',
-    //         'pending'   => 'Applications_loan_disbursed_no_action',
-    //         'no_action' => 'Applications_forwarded_to_bank_no_action',
-    //     ]);
-
-    //     $parts = [];
-
-    //     foreach ($metrics as $metric => [$expr, $where]) {
-    //         $select = [
-    //             'mb.Name AS bankname',
-    //             'bdn.Name AS branch_name',
-    //             'd.dist_name AS district',
-    //             ($withPhase ? 'ms.mela_phase' : '0') . ' AS mela_phase',
-    //         ];
-
-    //         foreach (self::BRANCH_COLUMNS as $col) {
-    //             $select[] = ($col === $metric ? $expr : '0') . " AS {$col}";
-    //         }
-
-    //         $parts[] = 'SELECT ' . implode(', ', $select) . " FROM {$from} WHERE {$where} GROUP BY {$group}";
-    //     }
-
-    //     $sums = implode(', ', array_map(
-    //         static fn(string $c): string => "SUM({$c}) AS {$c}",
-    //         self::BRANCH_COLUMNS
-    //     ));
-
-    //     $sql = "SELECT bankname, branch_name, district, mela_phase, {$sums}
-    //         FROM (" . implode("\nUNION ALL\n", $parts) . ") t
-    //         GROUP BY bankname, branch_name, district, mela_phase
-    //         ORDER BY bankname, branch_name, district, mela_phase";
-
-    //     $rows = $this->db->query($sql)->getResultArray();
-
-    //     $total = ['bankname' => 'Total', 'branch_name' => '-', 'district' => '-', 'mela_phase' => '-'];
-
-    //     foreach (self::BRANCH_COLUMNS as $c) {
-    //         $total[$c] = 0;
-    //     }
-
-    //     foreach ($rows as &$row) {
-    //         foreach (self::BRANCH_COLUMNS as $c) {
-    //             $row[$c]    = (int) ($row[$c] ?? 0);
-    //             $total[$c] += $row[$c];
-    //         }
-
-    //         // Old display rule: phases above 4 are shown minus one.
-    //         if (! $withPhase || $row['mela_phase'] === null) {
-    //             $row['mela_phase'] = '';
-    //         } else {
-    //             $phase             = (int) $row['mela_phase'];
-    //             $row['mela_phase'] = $phase > 4 ? $phase - 1 : $phase;
-    //         }
-    //     }
-    //     unset($row);
-
-    //     $rows[] = $total;
-
-    //     return $rows;
-    // }
 
 
     public function getSchemeIdsByType(int $type): array
@@ -2922,81 +2766,11 @@ class SuperAdminModel extends Model
         return $this->namedRowsWithTotal($rows, self::DISTRICT_DEPARTMENT_COLUMNS, 'department', 'departmentid');
     }
 
-// ----------------------------------------------------------------------
-// Application list behind every number (view-count-list)
-// ----------------------------------------------------------------------
+    // ----------------------------------------------------------------------
+    // Application list behind every number (view-count-list)
+    // ----------------------------------------------------------------------
 
-    /**
-     * People / applications behind one count of the member wise report.
-     *
-     * @param string $metric  a key of memberReportWheres() (e.g. 'apporved_no_action', 'LoanDisbursed')
-     * @param int    $fType   1 = one row per family, 2 = one row per application
-     * @return array{rows:list<array<string,mixed>>,total:int}
-     */
-    // public function getApplicationList(
-    //     string $districtId,
-    //     string $departmentId,
-    //     string $metric,
-    //     int $fType,
-    //     string $version,
-    //     int $melaPhase,
-    //     int $isSsa,
-    //     int $page,
-    //     int $perPage
-    // ): array {
-    //     $wheres = $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'];
 
-    //     if (! isset($wheres[$metric])) {
-    //         return ['rows' => [], 'total' => 0];
-    //     }
-
-    //     $where = $wheres[$metric];
-
-    //     if ($districtId !== '') {
-    //         $where .= ' AND ms.district_id = ' . $this->db->escape($districtId);
-    //     }
-
-    //     if ($departmentId !== '') {
-    //         $where .= ' AND ms.newdepart_id = ' . $this->db->escape($departmentId);
-    //     }
-
-    //     $from = 'member_schemes ms
-    //              INNER JOIN district d ON ms.district_id = d.id
-    //              INNER JOIN family_details_new fd ON ms.member_id = fd.memberID
-    //              INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
-    //              INNER JOIN departments_list dl ON dl.id = ms.newdepart_id
-    //              LEFT JOIN m_bank mb ON mb.id = ms.forwarded_to_bank
-    //              LEFT JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch';
-
-    //     $offset = max(0, ($page - 1) * $perPage);
-
-    //     if ($fType === 1) {
-    //         // one row per family (the old list used GROUP BY family_id)
-    //         $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
-
-    //         $sql = "SELECT MIN(fd.name) AS name, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
-    //                        MIN(fd.districtName) AS districtName, MIN(dl.name) AS dept_name,
-    //                        MIN(sl.scheme_name) AS scheme, MIN(ms.sention_remarks) AS sention_remarks,
-    //                        MIN(mb.name) AS bank_name, MIN(bdn.name) AS branch_name
-    //                 FROM {$from}
-    //                 WHERE {$where}
-    //                 GROUP BY ms.family_id
-    //                 ORDER BY MIN(ms.id)
-    //                 LIMIT {$perPage} OFFSET {$offset}";
-    //     } else {
-    //         $total = $this->countQuery("SELECT COUNT(*) AS total FROM {$from} WHERE {$where}");
-
-    //         $sql = "SELECT fd.name, fd.mobileno, fd.address, fd.districtName, dl.name AS dept_name,
-    //                        sl.scheme_name AS scheme, ms.sention_remarks,
-    //                        mb.name AS bank_name, bdn.name AS branch_name
-    //                 FROM {$from}
-    //                 WHERE {$where}
-    //                 ORDER BY ms.id
-    //                 LIMIT {$perPage} OFFSET {$offset}";
-    //     }
-
-    //     return ['rows' => $this->db->query($sql)->getResultArray(), 'total' => $total];
-    // }
 
 
     private function departmentReportWheres(string $version, int $melaPhase, int $isSsa): array
@@ -3159,6 +2933,8 @@ class SuperAdminModel extends Model
             'application_received_unattened' => $count('UnattendedAppli'),
             'application_inprogress'       => $count('applicationinprogress'),
             'application_rejected'         => $count('applicationinrejected'),
+            'application_not_interested'         => $count('applicationinnotinterested'),
+            'application_rejected_by_bank' => $count('applicationinrejectedbybank'),
             'application_sanction'         => $count('ApplicationsSanction'),
             'application_private_employeement' => $departmentId === '13'
                 ? $this->countQuery(
@@ -3330,178 +3106,563 @@ class SuperAdminModel extends Model
         return $this->finalise($rows, $columns, static fn(array $r): array => $r);
     }
 
-// ----------------------------------------------------------------------
-// Shared count list (view-count-list)
-// ----------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    private function adcReportWheres(string $version): array
+    {
+        $ver = build_version_condition($version, 'ms.app_version');
+
+        // application whose LATEST request has this status and type
+        $latest = static fn(string $status, string $typeCondition): string =>
+        "ms.id IN (SELECT rr.ms_id FROM reject_requests rr
+                   INNER JOIN (SELECT ms_id, MAX(id) AS id FROM reject_requests GROUP BY ms_id) l ON l.id = rr.id
+                   WHERE rr.status = '{$status}' AND {$typeCondition})";
+
+        $rejected      = "rr.request_type != '5'";
+        $notInterested = "rr.request_type = '5'";
+
+        $wheres = [];
+
+        foreach (['pending' => '1', 'approved' => '2', 'disapproved' => '3'] as $name => $status) {
+            $wheres["{$name}_rejected"]      = $latest($status, $rejected) . " {$ver}";
+            $wheres["{$name}_notinterested"] = $latest($status, $notInterested) . " {$ver}";
+        }
+
+        // split of the "pending" district report: still with the department / already at the bank
+        $wheres['pending_rejected_dept']      = $wheres['pending_rejected'] . ' AND ms.forwarded_to_bank IS NULL';
+        $wheres['pending_rejected_bank']      = $wheres['pending_rejected'] . ' AND ms.forwarded_to_bank IS NOT NULL';
+        $wheres['pending_notinterested_dept'] = $wheres['pending_notinterested'] . ' AND ms.forwarded_to_bank IS NULL';
+
+        return $wheres;
+    }
 
     /**
-     * REPLACES getApplicationList() of SuperAdminModel_district_dashboard_additions.php.
-     * Same as before, plus a scheme filter and a choice of rule set:
-     *   $source 'member' = columns of the member / district reports (memberReportWheres)
-     *   $source 'dept'   = columns of the department wise report   (departmentReportWheres)
+     * ADC request report.
      *
-     * @param int $fType 1 = one row per family, 2 = one row per application
-     * @return array{rows:list<array<string,mixed>>,total:int}
+     * @param string $status pending | approved | disapproved
+     * @param int    $type   1 = rejected cases, 2 = not interested cases
+     * @param string $group  district | department
+     * @return list<array{id:string,name:string,total:int,at_department:int,at_bank:int}> rows + Total row
      */
-    // public function getApplicationList(
-    //     string $districtId,
-    //     string $departmentId,
-    //     string $metric,
-    //     int $fType,
-    //     string $version,
-    //     int $melaPhase,
-    //     int $isSsa,
-    //     int $page,
-    //     int $perPage,
-    //     string $schemeId = '',
-    //     string $source = 'member'
-    // ): array {
-    //     $wheres = $source === 'dept'
-    //         ? $this->departmentReportWheres($version, $melaPhase, $isSsa)
-    //         : $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'];
+    public function getAdcRequestReport(string $status, int $type, string $group, string $version): array
+    {
+        $statusCode = ['pending' => '1', 'approved' => '2', 'disapproved' => '3'][$status] ?? '1';
+        $ver        = build_version_condition($version, 'ms.app_version');
+        $typeCond   = $type === 2 ? "rr.request_type = '5'" : "rr.request_type != '5'";
 
-    //     if (! isset($wheres[$metric])) {
-    //         return ['rows' => [], 'total' => 0];
-    //     }
+        if ($group === 'department') {
+            $select = 'dl.id AS id, dl.name AS name, COUNT(*) AS total, 0 AS at_department, 0 AS at_bank';
+            $join   = "INNER JOIN departments_list dl ON dl.id = ms.newdepart_id AND dl.status = '1'";
+            $by     = 'dl.id, dl.name';
+        } else {
+            // "bank" counts only rejection requests, exactly like the old query (not interested requests never reach the bank)
+            $select = "d.id AS id, d.dist_name AS name, COUNT(*) AS total,
+                   SUM(CASE WHEN ms.forwarded_to_bank IS NULL THEN 1 ELSE 0 END) AS at_department,
+                   SUM(CASE WHEN ms.forwarded_to_bank IS NOT NULL AND rr.request_type != '5' THEN 1 ELSE 0 END) AS at_bank";
+            $join   = 'INNER JOIN district d ON d.id = ms.district_id';
+            $by     = 'd.id, d.dist_name';
+        }
 
-    //     $where = '(' . $wheres[$metric] . ')';
+        $sql = "SELECT {$select}
+            FROM reject_requests rr
+            INNER JOIN (
+                SELECT ms_id, MAX(id) AS id
+                FROM reject_requests
+                GROUP BY ms_id
+            ) latest ON latest.id = rr.id
+            INNER JOIN member_schemes ms ON ms.id = rr.ms_id {$ver}
+            {$join}
+            WHERE rr.status = ? AND {$typeCond}
+            GROUP BY {$by}
+            ORDER BY name";
 
-    //     if ($districtId !== '') {
-    //         $where .= ' AND ms.district_id = ' . $this->db->escape($districtId);
-    //     }
+        $rows = $this->db->query($sql, [$statusCode])->getResultArray();
 
-    //     if ($departmentId !== '') {
-    //         $where .= ' AND ms.newdepart_id = ' . $this->db->escape($departmentId);
-    //     }
+        $total = ['id' => '', 'name' => 'Total', 'total' => 0, 'at_department' => 0, 'at_bank' => 0];
 
-    //     if ($schemeId !== '') {
-    //         $where .= ' AND ms.newschm_id = ' . $this->db->escape($schemeId);
-    //     }
+        foreach ($rows as &$row) {
+            $row['id'] = (string) $row['id'];
 
-    //     $from = 'member_schemes ms
-    //          INNER JOIN district d ON ms.district_id = d.id
-    //          INNER JOIN family_details_new fd ON ms.member_id = fd.memberID
-    //          INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
-    //          INNER JOIN departments_list dl ON dl.id = ms.newdepart_id
-    //          LEFT JOIN m_bank mb ON mb.id = ms.forwarded_to_bank
-    //          LEFT JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch';
+            foreach (['total', 'at_department', 'at_bank'] as $c) {
+                $row[$c]    = (int) $row[$c];
+                $total[$c] += $row[$c];
+            }
+        }
+        unset($row);
 
-    //     $offset = max(0, ($page - 1) * $perPage);
+        $rows[] = $total;
 
-    //     if ($fType === 1) {
-    //         $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
-
-    //         $sql = "SELECT MIN(fd.name) AS name, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
-    //                    MIN(fd.districtName) AS districtName, MIN(dl.name) AS dept_name,
-    //                    MIN(sl.scheme_name) AS scheme, MIN(ms.sention_remarks) AS sention_remarks,
-    //                    MIN(mb.name) AS bank_name, MIN(bdn.name) AS branch_name
-    //             FROM {$from}
-    //             WHERE {$where}
-    //             GROUP BY ms.family_id
-    //             ORDER BY MIN(ms.id)
-    //             LIMIT {$perPage} OFFSET {$offset}";
-    //     } else {
-    //         $total = $this->countQuery("SELECT COUNT(*) AS total FROM {$from} WHERE {$where}");
-
-    //         $sql = "SELECT fd.name, fd.mobileno, fd.address, fd.districtName, dl.name AS dept_name,
-    //                    sl.scheme_name AS scheme, ms.sention_remarks,
-    //                    mb.name AS bank_name, bdn.name AS branch_name
-    //             FROM {$from}
-    //             WHERE {$where}
-    //             ORDER BY ms.id
-    //             LIMIT {$perPage} OFFSET {$offset}";
-    //     }
-
-    //     return ['rows' => $this->db->query($sql)->getResultArray(), 'total' => $total];
-    // }
+        return $rows;
+    }
 
 
 
 
 
-private const BRANCH_COUNT_COLUMNS = [
-    'fwd_to_bank',
-    'loan_sanctioned',
-    'loan_disbursed',
-    'rejectedby_bank',
-    'pending',
-    'adc_pending',
-];
 
-// ----------------------------------------------------------------------
-// Names
-// ----------------------------------------------------------------------
 
-public function getBankName(string $bankId): ?string
-{
-    $row = $this->db->query('SELECT Name FROM m_bank WHERE id = ?', [$bankId])->getRowArray();
 
-    return $row['Name'] ?? null;
-}
 
-public function getBranchName(string $branchId): ?string
-{
-    $row = $this->db->query('SELECT Name FROM branch_details_new WHERE id = ?', [$branchId])->getRowArray();
 
-    return $row['Name'] ?? null;
-}
+
+
+
+
+
+
+
+
+
+
+
+    private function districtStatDefinitions(string $version): array
+    {
+        $cond = get_ms_conditions($version);
+        $ver  = build_version_condition($version, 'ms.app_version');
+        $act  = self::ACTIVE;
+
+        $fam = 'COUNT(DISTINCT ms.family_id)';
+        $mem = 'COUNT(DISTINCT ms.member_id)';
+
+        // a family without any approved / sanctioned application elsewhere (used by "rejected" style counts)
+        $familyNoApproved = "NOT EXISTS (SELECT 1 FROM member_schemes x
+                                     WHERE x.family_id = ms.family_id AND x.member_scheme_active = '1'
+                                       AND x.reject_status = '0' AND x.noscheme = '0'
+                                       AND (x.sention_status = '1' OR x.sent_approve = '1'))";
+
+        $familyNoScheme = "{$act} AND ms.noscheme = '1'
+                       AND NOT EXISTS (SELECT 1 FROM member_schemes x
+                                       WHERE x.family_id = ms.family_id AND x.noscheme = '0'
+                                         AND x.member_scheme_active = '1')";
+
+        $firstScheme = "ms.id IN (SELECT MIN(m.id) FROM member_schemes m
+                              WHERE m.member_scheme_active = '1' AND m.noscheme = '0'
+                              GROUP BY m.member_id)";
+
+        // "rejected / not traceable" members: rejected applications + applications rejected by the bank
+        $memberRejected = static fn(string $status): array => [
+            'expr'  => "COUNT(DISTINCT CASE WHEN ms.reject_status = '{$status}' AND ms.noscheme = '0' THEN ms.member_id END)
+                    + COUNT(DISTINCT CASE WHEN ms.sention_status = '1' AND ms.radiobuttonStatus = '5' THEN ms.member_id END)",
+            'where' => "((ms.member_scheme_active = '1' AND ms.reject_status = '{$status}' AND ms.noscheme = '0')
+                     OR (ms.sention_status = '1' AND ms.radiobuttonStatus = '5')) {$ver}",
+        ];
+
+        $def = static fn(string $title, string $hindi, string $expr, string $where): array => [
+            'title' => $title,
+            'hindi' => $hindi,
+            'kind'  => 'ms',
+            'unit'  => str_contains($expr, 'family_id') ? 'family' : 'member',
+            'expr'  => $expr,
+            'where' => $where,
+        ];
+
+        // reported families (table report_member). Counted through the applications of those families, so the
+        // number and the list behind it always match.
+        $verRm = build_version_condition($version, 'rm.app_version');
+
+        $familyApplications = $def('Total families surveyed (forwarded to department)', 'सर्वेक्षण किए गए कुल पात्र परिवार (विभाग को अग्रेषित)', $fam, "{$act} AND ms.noscheme = '0' {$ver}");
+        $familyNoSchemeDef  = $def('Families opting for no scheme', 'बिना योजना का विकल्प चुनने वाले परिवार', $fam, $familyNoScheme);
+        $membersReceived    = $def('Total members surveyed (forwarded to department)', 'सर्वेक्षण किए गए कुल सदस्य (विभाग को अग्रेषित)', $mem, "{$firstScheme} AND {$act} AND ms.noscheme = '0' {$ver}");
+
+        $npaMarked = $def('NPA Marked', '', 'COUNT(ms.id)', "ms.radiobuttonStatus {$cond['npa']} {$ver}");
+
+        $rejectedMember   = $memberRejected('1');
+        $notTraceMember   = $memberRejected('3');
+
+        return [
+            // ------------------------------------------------------------ families
+            'families.eligible_familiess' => [
+                'title' => 'Total eligible families (Below 18 and above 60 are excluded)',
+                'hindi' => 'कुल पात्र परिवार',
+                'kind' => 'eligible_families',
+                'unit' => 'family',
+                'expr' => '',
+                'where' => '',
+            ],
+            'families.profiled_families' => $def('Total Families Surveyed', 'सर्वेक्षण किए गए कुल परिवार', $fam, "{$act} {$ver}"),
+            'families.application_families'   => $familyApplications,
+            'families.noschemeopted_families' => $familyNoSchemeDef,
+            'families.unattended_families' => $def(
+                'Total families unattended',
+                '',
+                $fam,
+                "{$act} AND ms.noscheme = '0' AND ms.reject_status = '0' {$ver}
+             AND NOT EXISTS (SELECT 1 FROM member_schemes x
+                             WHERE x.family_id = ms.family_id AND x.member_scheme_active = '1' AND x.noscheme = '0'
+                               AND (x.reject_status = '1' OR x.sent_approve = '1'))"
+            ),
+            'families.inprogress_families' => $def(
+                'Applications In Progress',
+                'कुल प्राप्त आवेदन (प्रगति में)',
+                $fam,
+                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '0' {$ver}
+             AND NOT EXISTS (SELECT 1 FROM member_schemes x
+                             WHERE x.family_id = ms.family_id AND x.member_scheme_active = '1'
+                               AND x.sent_approve = '1' AND x.sention_status = '1')"
+            ),
+            'families.sanctioned_families' => $def(
+                'Total applications approved',
+                'कुल प्राप्त आवेदन अनुमोदित',
+                $fam,
+                "{$act} AND (ms.sention_status = '1' {$cond['rejected_after_approved_or']}) {$ver}"
+            ),
+            'families.forwarded_tobank_families' => $def(
+                'Total families applications forwarded to bank',
+                'कुल बैंक अग्रेषित आवेदन',
+                $fam,
+                "ms.forwarded_to_bank IS NOT NULL {$ver}"
+            ),
+            'families.loan_sanction_families' => $def(
+                'Total loan applications sanctioned',
+                'कुल ऋण आवेदन स्वीकृत',
+                $fam,
+                "ms.radiobuttonStatus {$cond['loan_sanction_in']} {$ver}"
+            ),
+            'families.loan_disbursed_families' => $def(
+                'Total loan applications disbursed',
+                'कुल ऋण आवेदन वितरित',
+                $fam,
+                "ms.radiobuttonStatus {$cond['loan_disbursed_in']} {$ver}"
+            ),
+            'families.rejected_family' => $def(
+                'Total applications rejected',
+                'कुल प्राप्त आवेदन खारिज',
+                $fam,
+                "{$act} AND ms.reject_status = '1' AND ms.noscheme = '0' {$ver} AND {$familyNoApproved}"
+            ),
+            'families.not_interested_family' => $def(
+                'Total applications not interested',
+                'कुल प्राप्त आवेदन दिलचस्पी नहीं है',
+                $fam,
+                "{$act} {$cond['rejected_after_approved_and']} AND ms.noscheme = '0' {$ver} AND {$familyNoApproved}"
+            ),
+            'families.not_trace_family' => $def(
+                'Total applications not traceable',
+                'कुल आवेदनों का पता नहीं लगाया जा सका',
+                $fam,
+                "{$act} AND ms.reject_status = '3' AND ms.noscheme = '0' {$ver} AND {$familyNoApproved}"
+            ),
+            'families.rejected_bybank_family' => $def(
+                'Total applications rejected by bank',
+                'कुल प्राप्त आवेदन खारिज',
+                $fam,
+                "{$act} AND ms.reject_status = '1' AND ms.radiobuttonStatus = '5'"
+            ),
+            'families.wage_employment_family' => $def(
+                'Total applications of wage employment',
+                '',
+                $fam,
+                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '1' AND ms.radiobuttonStatus IN ('2','9')"
+            ),
+            // the dashboard counts family_id rows here (not DISTINCT), kept the same
+            'families.total_private_sector' => $def(
+                'Total job joined private sector employment applications',
+                'कुल स्वीकृत प्राइवेट सेक्टर रोजगार आवेदन',
+                'COUNT(ms.family_id)',
+                "ms.newschm_id = '69' AND ms.newdepart_id = '13' AND {$act} AND ms.sent_approve = '1'
+             AND ms.radiobuttonStatus = '9' AND ms.sention_status = '1' AND ms.noscheme = '0'"
+            ),
+
+            // ------------------------------------------------------------ members
+            'members.eligible_members' => [
+                'title' => 'Eligible Members',
+                'hindi' => 'कुल पात्र सदस्य',
+                'kind' => 'eligible_members',
+                'unit' => 'member',
+                'expr' => '',
+                'where' => '',
+            ],
+            'members.profiled_members' => $def('Total Member Surveyed', 'सर्वेक्षण किए गए कुल सदस्य', $mem, "{$act} {$ver}"),
+            'members.inprogress_members' => $def(
+                'Total applications in-progress members',
+                'कुल प्राप्त आवेदन सदस्य (प्रगति में)',
+                $mem,
+                "{$act} AND ms.sent_approve = '1' AND ms.sention_status = '0' {$ver}
+             AND NOT EXISTS (SELECT 1 FROM member_schemes x
+                             WHERE x.member_id = ms.member_id AND x.member_scheme_active = '1'
+                               AND x.sent_approve = '1' AND x.sention_status = '1')"
+            ),
+            'members.unattended_members' => $def(
+                'Total members unattended',
+                '',
+                $mem,
+                "{$firstScheme} AND {$act} AND ms.sent_approve = '0' AND ms.reject_status = '0' AND ms.noscheme = '0' {$ver}"
+            ),
+            'members.applications_received' => $membersReceived,
+            'members.noscheme_members' => $def(
+                'Members opting for no scheme',
+                'बिना योजना का विकल्प चुनने वाले सदस्य',
+                $mem,
+                "{$act} AND ms.noscheme = '1' {$ver}
+             AND NOT EXISTS (SELECT 1 FROM member_schemes x
+                             WHERE x.member_id = ms.member_id AND x.noscheme = '0' AND x.member_scheme_active = '1')"
+            ),
+            'members.sanctioned_members' => $def(
+                'Total members applications approved',
+                'कुल प्राप्त आवेदन सदस्य अनुमोदित',
+                $mem,
+                "{$act} AND (ms.sention_status = '1' {$cond['rejected_after_approved_or']}) {$ver}"
+            ),
+            'members.forwarded_to_bank_members' => $def(
+                'Total members applications forwarded to bank',
+                'कुल बैंक अग्रेषित आवेदन',
+                $mem,
+                "ms.forwarded_to_bank IS NOT NULL {$ver}"
+            ),
+            'members.loan_sanction_members' => $def(
+                'Total member loan applications sanctioned',
+                'कुल सदस्य ऋण आवेदन स्वीकृत',
+                $mem,
+                "ms.radiobuttonStatus {$cond['loan_sanction_in']} {$ver}"
+            ),
+            'members.loan_disbursed_members' => $def(
+                'Total member loan applications disbursed',
+                'कुल सदस्य ऋण आवेदन वितरित',
+                $mem,
+                "ms.radiobuttonStatus {$cond['loan_disbursed_in']} {$ver}"
+            ),
+            'members.rejected_member' => $def(
+                'Total members applications rejected',
+                'कुल प्राप्त आवेदन सदस्य खारिज',
+                $rejectedMember['expr'],
+                $rejectedMember['where']
+            ),
+            'members.not_interested_member' => $def(
+                'Total members applications not interested',
+                'कुल प्राप्त आवेदन सदस्य दिलचस्पी नहीं है',
+                $mem,
+                "{$act} {$cond['rejected_after_approved_and']} AND ms.noscheme = '0' {$ver}"
+            ),
+            'members.not_trace_member' => $def(
+                'Total members applications not traceable',
+                'कुल सदस्यों के आवेदनों का पता नहीं लगाया जा सका',
+                $notTraceMember['expr'],
+                $notTraceMember['where']
+            ),
+
+            // ------------------------------------------------------------ reported families tab
+            'reported.income_mismatch' => $def(
+                'Income Mismatch',
+                '',
+                $fam,
+                "ms.family_id IN (SELECT rm.family_id FROM report_member rm WHERE rm.income_mismatch != '' {$verRm})"
+            ),
+            'reported.splitted_families' => $def(
+                'Splitted Families',
+                '',
+                $fam,
+                "ms.family_id IN (SELECT rm.family_id FROM report_member rm WHERE rm.splitted_family != '' {$verRm})"
+            ),
+            'reported.npa_marked'       => $npaMarked,
+            'administration.npa_marked' => $npaMarked,   // "NPA Mark Count" card of the Overview tab
+
+            // ------------------------------------------------------------ applications tab
+            'applications.applications_received'        => $membersReceived,
+            'applications.family_applications_received' => $familyApplications,
+            'applications.no_scheme_families'           => $familyNoSchemeDef,
+        ];
+    }
+
+    /**
+     * District wise numbers of one dashboard stat.
+     *
+     * @param string $stat e.g. "families.profiled_families" or "members.sanctioned_members"
+     * @return array{title:string,hindi:string,f_type:int,linkable:bool,rows:list<array{id:string,name:string,total:int}>}|null  null = unknown stat
+     */
+    public function getDistrictWiseStat(string $stat, string $version): ?array
+    {
+        $definitions = $this->districtStatDefinitions($version);
+
+        if (! isset($definitions[$stat])) {
+            return null;
+        }
+
+        $def = $definitions[$stat];
+
+        if ($def['kind'] === 'eligible_families') {
+            // same source as the "Total Scheduled" column of the family wise report
+            $sql = 'SELECT d.id AS id, d.dist_name AS name, COALESCE(SUM(p.cnt), 0) AS total
+                FROM district d
+                LEFT JOIN ' . $this->eligibleFamiliesFrom() . ' ON p.districtName = d.dist_name
+                GROUP BY d.id, d.dist_name';
+        } elseif ($def['kind'] === 'eligible_members') {
+            $verFd = build_version_condition($version, 'app_version');
+
+            $sql = "SELECT d.id AS id, d.dist_name AS name, COALESCE(c.total, 0) AS total
+                FROM district d
+                LEFT JOIN (
+                    SELECT districtName, COUNT(memberID) AS total
+                    FROM family_details_new
+                    WHERE seccdCode != '25' AND age BETWEEN 18 AND 59 {$verFd}
+                    GROUP BY districtName
+                ) c ON c.districtName = d.dist_name";
+        } else {
+            $sql = "SELECT d.id AS id, d.dist_name AS name, {$def['expr']} AS total
+                FROM district d
+                LEFT JOIN member_schemes ms ON ms.district_id = d.id AND ({$def['where']})
+                GROUP BY d.id, d.dist_name";
+        }
+
+        $rows  = $this->db->query($sql)->getResultArray();
+        $total = 0;
+        $out   = [];
+
+        foreach ($rows as $row) {
+            $count  = (int) $row['total'];
+            $total += $count;
+
+            // district 25 is never listed (same as the other district reports), but it is part of the Total
+            if ((string) $row['id'] !== '25') {
+                $out[] = ['id' => (string) $row['id'], 'name' => (string) $row['name'], 'total' => $count];
+            }
+        }
+
+        usort($out, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+        $out[] = ['id' => '', 'name' => 'Total', 'total' => $total];
+
+        return [
+            'title'    => $def['title'],
+            'hindi'    => $def['hindi'],
+            'f_type'   => $def['unit'] === 'family' ? 1 : 2,      // count list: one row per family / per application
+            'linkable' => $def['kind'] === 'ms',                  // the eligible counts have no application list
+            'rows'     => $out,
+        ];
+    }
+
+    /** stat key => title. Headings of the count list (src=stat). */
+    public function getDistrictStatTitles(): array
+    {
+        return array_map(
+            static fn(array $d): string => $d['title'],
+            $this->districtStatDefinitions('1')
+        );
+    }
+
+    /**
+     * stat key => WHERE condition, for the count list (src=stat). Same rules as the district wise page.
+     *
+     * @return array<string,string>
+     */
+    private function districtStatWheres(string $version): array
+    {
+        $wheres = [];
+
+        foreach ($this->districtStatDefinitions($version) as $key => $def) {
+            if ($def['kind'] === 'ms') {
+                $wheres[$key] = $def['where'];
+            }
+        }
+
+        return $wheres;
+    }
+
+
+
+    private const BRANCH_COUNT_COLUMNS = [
+        'fwd_to_bank',
+        'loan_sanctioned',
+        'loan_disbursed',
+        'rejectedby_bank',
+        'pending',
+        'adc_pending',
+    ];
+
+    // ----------------------------------------------------------------------
+    // Names
+    // ----------------------------------------------------------------------
+
+    public function getBankName(string $bankId): ?string
+    {
+        $row = $this->db->query('SELECT Name FROM m_bank WHERE id = ?', [$bankId])->getRowArray();
+
+        return $row['Name'] ?? null;
+    }
+
+    public function getBranchName(string $branchId): ?string
+    {
+        $row = $this->db->query('SELECT Name FROM branch_details_new WHERE id = ?', [$branchId])->getRowArray();
+
+        return $row['Name'] ?? null;
+    }
 
 // ----------------------------------------------------------------------
 // Rules of the bank branch page (old bankbranch_wise_count)
 // ----------------------------------------------------------------------
 
-/**
- * WHERE conditions (alias ms) of every count of the bank branch page.
- * Same rules as the old query. "Pending" is now counted directly (members forwarded to the bank that are
- * neither sanctioned nor rejected) instead of forwarded - (sanctioned + rejected).
- *
- * @return array<string,string>
- */
-private function bankBranchWheres(string $version): array
-{
-    $cond = get_ms_conditions($version);
-    $ver  = build_version_condition($version, 'ms.app_version');
-    $base = self::ACTIVE . " AND ms.forwarded_to_bank IS NOT NULL {$ver}";
+    /**
+     * WHERE conditions (alias ms) of every count of the bank branch page.
+     * Same rules as the old query. "Pending" is now counted directly (members forwarded to the bank that are
+     * neither sanctioned nor rejected) instead of forwarded - (sanctioned + rejected).
+     *
+     * @return array<string,string>
+     */
+    private function bankBranchWheres(string $version): array
+    {
+        $cond = get_ms_conditions($version);
+        $ver  = build_version_condition($version, 'ms.app_version');
+        $base = self::ACTIVE . " AND ms.forwarded_to_bank IS NOT NULL {$ver}";
 
-    $sanctioned = "ms.sention_status = '1' AND ms.radiobuttonStatus {$cond['loan_sanction_in']}";
-    $rejected   = "ms.reject_status IN ('1','2') AND ms.radiobuttonStatus = '5'";
+        $sanctioned = "ms.sention_status = '1' AND ms.radiobuttonStatus {$cond['loan_sanction_in']}";
+        $rejected   = "ms.reject_status IN ('1','2') AND ms.radiobuttonStatus = '5'";
 
-    return [
-        'fwd_to_bank'     => $base,
-        'loan_sanctioned' => "{$base} AND {$sanctioned}",
-        'loan_disbursed'  => "{$base} AND ms.sention_status = '1' AND ms.radiobuttonStatus {$cond['loan_disbursed_in']}",
-        'rejectedby_bank' => "{$base} AND {$rejected}",
-        // COALESCE: a NULL radiobuttonStatus must count as "not sanctioned / not rejected"
-        'pending'         => "{$base} AND COALESCE(({$sanctioned}), 0) = 0 AND COALESCE(({$rejected}), 0) = 0",
-        'adc_pending'     => "{$base} AND ms.is_reject_requesting = '1' AND ms.reject_status = '0'",
-    ];
-}
-
-/**
- * One row per branch of a bank (+ Total row).
- *
- * @return list<array<string,mixed>> keys: bank_id, bankname, branch_id, branchname, district_id + BRANCH_COUNT_COLUMNS
- */
-public function getBankBranchCounts(string $bankId, string $districtId, string $version): array
-{
-    $wheres = $this->bankBranchWheres($version);
-    $ver    = build_version_condition($version, 'ms.app_version');
-
-    $select = [];
-
-    foreach (self::BRANCH_COUNT_COLUMNS as $column) {
-        $select[] = "COUNT(DISTINCT CASE WHEN ({$wheres[$column]}) THEN ms.member_id END) AS {$column}";
+        return [
+            'fwd_to_bank'     => $base,
+            'loan_sanctioned' => "{$base} AND {$sanctioned}",
+            'loan_disbursed'  => "{$base} AND ms.sention_status = '1' AND ms.radiobuttonStatus {$cond['loan_disbursed_in']}",
+            'rejectedby_bank' => "{$base} AND {$rejected}",
+            // COALESCE: a NULL radiobuttonStatus must count as "not sanctioned / not rejected"
+            'pending'         => "{$base} AND COALESCE(({$sanctioned}), 0) = 0 AND COALESCE(({$rejected}), 0) = 0",
+            'adc_pending'     => "{$base} AND ms.is_reject_requesting = '1' AND ms.reject_status = '0'",
+        ];
     }
 
-    $binds    = [$bankId];
-    $district = '';
+    /**
+     * One row per branch of a bank (+ Total row).
+     *
+     * @return list<array<string,mixed>> keys: bank_id, bankname, branch_id, branchname, district_id + BRANCH_COUNT_COLUMNS
+     */
+    public function getBankBranchCounts(string $bankId, string $districtId, string $version): array
+    {
+        $wheres = $this->bankBranchWheres($version);
+        $ver    = build_version_condition($version, 'ms.app_version');
 
-    if ($districtId !== '') {
-        $district = ' AND ms.district_id = ?';
-        $binds[]  = $districtId;
-    }
+        $select = [];
 
-    $sql = "SELECT b.id AS bank_id, b.Name AS bankname, bd.id AS branch_id, bd.Name AS branchname,
+        foreach (self::BRANCH_COUNT_COLUMNS as $column) {
+            $select[] = "COUNT(DISTINCT CASE WHEN ({$wheres[$column]}) THEN ms.member_id END) AS {$column}";
+        }
+
+        $binds    = [$bankId];
+        $district = '';
+
+        if ($districtId !== '') {
+            $district = ' AND ms.district_id = ?';
+            $binds[]  = $districtId;
+        }
+
+        $sql = "SELECT b.id AS bank_id, b.Name AS bankname, bd.id AS branch_id, bd.Name AS branchname,
                    " . implode(",\n                   ", $select) . "
             FROM member_schemes ms
             INNER JOIN family_details_new fdn ON fdn.memberID = ms.member_id
@@ -3514,293 +3675,301 @@ public function getBankBranchCounts(string $bankId, string $districtId, string $
             GROUP BY b.id, b.Name, bd.id, bd.Name
             ORDER BY bd.Name";
 
-    $rows = $this->db->query($sql, $binds)->getResultArray();
+        $rows = $this->db->query($sql, $binds)->getResultArray();
 
-    if ($rows === []) {
-        return [];
-    }
+        if ($rows === []) {
+            return [];
+        }
 
-    $total = [
-        'bank_id'    => (string) $rows[0]['bank_id'],
-        'bankname'   => (string) $rows[0]['bankname'],
-        'branch_id'  => '',
-        'branchname' => 'Total',
-    ];
-
-    foreach (self::BRANCH_COUNT_COLUMNS as $c) {
-        $total[$c] = 0;
-    }
-
-    foreach ($rows as &$row) {
-        $row['district_id'] = $districtId;       // used by the links
+        $total = [
+            'bank_id'    => (string) $rows[0]['bank_id'],
+            'bankname'   => (string) $rows[0]['bankname'],
+            'branch_id'  => '',
+            'branchname' => 'Total',
+        ];
 
         foreach (self::BRANCH_COUNT_COLUMNS as $c) {
-            $row[$c]    = (int) $row[$c];
-            $total[$c] += $row[$c];
+            $total[$c] = 0;
         }
+
+        foreach ($rows as &$row) {
+            $row['district_id'] = $districtId;       // used by the links
+
+            foreach (self::BRANCH_COUNT_COLUMNS as $c) {
+                $row[$c]    = (int) $row[$c];
+                $total[$c] += $row[$c];
+            }
+        }
+        unset($row);
+
+        $total['district_id'] = $districtId;
+        $rows[]               = $total;
+
+        return $rows;
     }
-    unset($row);
-
-    $total['district_id'] = $districtId;
-    $rows[]               = $total;
-
-    return $rows;
-}
 
 // ----------------------------------------------------------------------
 // BANK WISE (REPLACES getAplicationsCountBankWise) – rows also carry the district filter for the links
 // ----------------------------------------------------------------------
 
-/**
- * @return list<array<string,mixed>> bank rows (sorted) + one "Total" row. Keys: id, bankname, district_id + BANK_COLUMNS
- */
-public function getAplicationsCountBankWise(
-    string $version,
-    string $districtId = '',
-    int $melaPhase = 0,
-    int $isSsa = 0
-): array {
-    $cond = get_ms_conditions($version);
-    $ver  = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
-    $from = 'member_schemes ms INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id';
+    /**
+     * @return list<array<string,mixed>> bank rows (sorted) + one "Total" row. Keys: id, bankname, district_id + BANK_COLUMNS
+     */
+    public function getAplicationsCountBankWise(
+        string $version,
+        string $districtId = '',
+        int $melaPhase = 0,
+        int $isSsa = 0
+    ): array {
+        $cond = get_ms_conditions($version);
+        $ver  = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
+        $from = 'member_schemes ms INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id';
 
-    $metrics = $this->bankMetrics($cond, $ver, [
-        'fwd'       => 'Applicationsforwardedtobank',
-        'sanction'  => 'Applicationsloansanction',
-        'disbursed' => 'Applicationsloandisbursed',
-        'rejected'  => 'ApplicationsRejectedbybank',
-        'pending'   => 'disbursal_pending',
-        'no_action' => 'ApplicationsPending',
-    ]);
-
-    $branches = [];
-
-    foreach ($metrics as $column => [$expr, $where]) {
-        $branches[$column] = [
-            'district' => 'mb.Name',          // runReport() aliases this as "District"; renamed below
-            'id'       => 'MAX(mb.id)',
-            'expr'     => $expr,
-            'from'     => $from,
-            'where'    => $where,
-            'group'    => 'mb.Name',
-        ];
-    }
-
-    $rows = $this->runReport(self::BANK_COLUMNS, $branches, '');
-
-    $total = ['id' => '', 'bankname' => 'Total', 'district_id' => $districtId];
-
-    foreach (self::BANK_COLUMNS as $c) {
-        $total[$c] = 0;
-    }
-
-    $out = [];
-
-    foreach ($rows as $r) {
-        $row = ['id' => (string) ($r['id'] ?? ''), 'bankname' => (string) ($r['District'] ?? ''), 'district_id' => $districtId];
-
-        foreach (self::BANK_COLUMNS as $c) {
-            $row[$c]    = (int) ($r[$c] ?? 0);
-            $total[$c] += $row[$c];
-        }
-
-        $out[] = $row;
-    }
-
-    usort($out, static fn(array $a, array $b): int => strcasecmp($a['bankname'], $b['bankname']));
-    $out[] = $total;
-
-    return $out;
-}
-
-// ----------------------------------------------------------------------
-// BRANCH WISE (REPLACES getAplicationsCountBranchWise) – rows also carry ids for the links
-// ----------------------------------------------------------------------
-
-/**
- * @return list<array<string,mixed>> rows + one "Total" row.
- *         Keys: bankname, branch_name, district, bank_id, branch_id, district_id,
- *               mela_phase (shown), mela_phase_raw (for the links) + BRANCH_COLUMNS
- */
-public function getAplicationsCountBranchWise(
-    string $version,
-    string $districtId = '',
-    int $melaPhase = 0,
-    int $isSsa = 0
-): array {
-    $cond      = get_ms_conditions($version);
-    $ver       = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
-    $withPhase = $version !== '2';   // version 2 has no mela phase column
-
-    $from = "member_schemes ms
-             INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id AND is_status = '1'
-             INNER JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch
-             INNER JOIN district d ON d.id = ms.district_id";
-
-    $group = 'mb.id, mb.Name, bdn.id, bdn.Name, d.id, d.dist_name' . ($withPhase ? ', ms.mela_phase' : '');
-
-    $metrics = $this->bankMetrics($cond, $ver, [
-        'fwd'       => 'Applications_forwarded_to_bank',
-        'sanction'  => 'Applications_loan_sanctioned',
-        'disbursed' => 'Applications_loan_disbursed',
-        'rejected'  => 'Applications_Rejected_by_bank',
-        'pending'   => 'Applications_loan_disbursed_no_action',
-        'no_action' => 'Applications_forwarded_to_bank_no_action',
-    ]);
-
-    $parts = [];
-
-    foreach ($metrics as $metric => [$expr, $where]) {
-        $select = [
-            'mb.Name AS bankname',
-            'bdn.Name AS branch_name',
-            'd.dist_name AS district',
-            'mb.id AS bank_id',
-            'bdn.id AS branch_id',
-            'd.id AS district_id',
-            ($withPhase ? 'ms.mela_phase' : '0') . ' AS mela_phase',
-        ];
-
-        foreach (self::BRANCH_COLUMNS as $col) {
-            $select[] = ($col === $metric ? $expr : '0') . " AS {$col}";
-        }
-
-        $parts[] = 'SELECT ' . implode(', ', $select) . " FROM {$from} WHERE {$where} GROUP BY {$group}";
-    }
-
-    $sums = implode(', ', array_map(
-        static fn(string $c): string => "SUM({$c}) AS {$c}",
-        self::BRANCH_COLUMNS
-    ));
-
-    $sql = "SELECT bankname, branch_name, district, bank_id, branch_id, district_id, mela_phase, {$sums}
-            FROM (" . implode("\nUNION ALL\n", $parts) . ") t
-            GROUP BY bankname, branch_name, district, bank_id, branch_id, district_id, mela_phase
-            ORDER BY bankname, branch_name, district, mela_phase";
-
-    $rows = $this->db->query($sql)->getResultArray();
-
-    $total = [
-        'bankname'       => 'Total',
-        'branch_name'    => '-',
-        'district'       => '-',
-        'bank_id'        => '',
-        'branch_id'      => '',
-        'district_id'    => $districtId,
-        'mela_phase'     => '-',
-        'mela_phase_raw' => '',
-    ];
-
-    foreach (self::BRANCH_COLUMNS as $c) {
-        $total[$c] = 0;
-    }
-
-    foreach ($rows as &$row) {
-        foreach (self::BRANCH_COLUMNS as $c) {
-            $row[$c]    = (int) ($row[$c] ?? 0);
-            $total[$c] += $row[$c];
-        }
-
-        // Old display rule: phases above 4 are shown minus one. The raw value is what the links filter on.
-        if (! $withPhase || $row['mela_phase'] === null) {
-            $row['mela_phase_raw'] = '';
-            $row['mela_phase']     = '';
-        } else {
-            $phase                 = (int) $row['mela_phase'];
-            $row['mela_phase_raw'] = (string) $phase;
-            $row['mela_phase']     = $phase > 4 ? $phase - 1 : $phase;
-        }
-    }
-    unset($row);
-
-    $rows[] = $total;
-
-    return $rows;
-}
-
-// ----------------------------------------------------------------------
-// Shared count list (REPLACES getApplicationList)
-// ----------------------------------------------------------------------
-
-/** Rules of the bank wise / branch wise reports (the same bankMetrics() the reports use). */
-private function bankReportWheres(string $version, int $melaPhase, int $isSsa): array
-{
-    $metrics = $this->bankMetrics(
-        get_ms_conditions($version),
-        $this->bankReportConditions($version, '', $melaPhase, $isSsa),   // the district comes from the list filters
-        [
+        $metrics = $this->bankMetrics($cond, $ver, [
             'fwd'       => 'Applicationsforwardedtobank',
             'sanction'  => 'Applicationsloansanction',
             'disbursed' => 'Applicationsloandisbursed',
             'rejected'  => 'ApplicationsRejectedbybank',
             'pending'   => 'disbursal_pending',
             'no_action' => 'ApplicationsPending',
-        ]
-    );
+        ]);
 
-    return array_map(static fn(array $m): string => $m[1], $metrics);
-}
+        $branches = [];
 
-/**
- * Which set of rules a count belongs to.
- *   member = member / district reports      dept   = department wise report
- *   bank   = bank wise + branch wise reports  branch = bank branch page (click on a bank name)
- *
- * @return array<string,string> metric => WHERE condition
- */
-private function listWheres(string $source, string $version, int $melaPhase, int $isSsa): array
-{
-    return match ($source) {
-        'dept'   => $this->departmentReportWheres($version, $melaPhase, $isSsa),
-        'bank'   => $this->bankReportWheres($version, $melaPhase, $isSsa),
-        'branch' => $this->bankBranchWheres($version),
-        default  => $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'],
-    };
-}
-
-/**
- * REPLACES getApplicationList(). People / applications behind one count.
- *
- * @param array<string,string> $filters any of dist_id, de (department), schm_id (scheme), bank_id,
- *                                      branch_id, mp (raw mela phase); empty values are ignored
- * @param int                  $fType   1 = one row per family, 2 = one row per application
- * @return array{rows:list<array<string,mixed>>,total:int}
- */
-public function getApplicationList(
-    string $metric,
-    string $source,
-    array $filters,
-    int $fType,
-    string $version,
-    int $melaPhase,
-    int $isSsa,
-    int $page,
-    int $perPage
-): array {
-    $wheres = $this->listWheres($source, $version, $melaPhase, $isSsa);
-
-    if (! isset($wheres[$metric])) {
-        return ['rows' => [], 'total' => 0];
-    }
-
-    $where = '(' . $wheres[$metric] . ')';
-
-    $columns = [
-        'dist_id'   => 'ms.district_id',
-        'de'        => 'ms.newdepart_id',
-        'schm_id'   => 'ms.newschm_id',
-        'bank_id'   => 'ms.forwarded_to_bank',
-        'branch_id' => 'ms.forwarded_to_branch',
-        'mp'        => 'ms.mela_phase',
-    ];
-
-    foreach ($filters as $name => $value) {
-        if ($value !== '' && isset($columns[$name])) {
-            $where .= " AND {$columns[$name]} = " . $this->db->escape($value);
+        foreach ($metrics as $column => [$expr, $where]) {
+            $branches[$column] = [
+                'district' => 'mb.Name',          // runReport() aliases this as "District"; renamed below
+                'id'       => 'MAX(mb.id)',
+                'expr'     => $expr,
+                'from'     => $from,
+                'where'    => $where,
+                'group'    => 'mb.Name',
+            ];
         }
+
+        $rows = $this->runReport(self::BANK_COLUMNS, $branches, '');
+
+        $total = ['id' => '', 'bankname' => 'Total', 'district_id' => $districtId];
+
+        foreach (self::BANK_COLUMNS as $c) {
+            $total[$c] = 0;
+        }
+
+        $out = [];
+
+        foreach ($rows as $r) {
+            $row = ['id' => (string) ($r['id'] ?? ''), 'bankname' => (string) ($r['District'] ?? ''), 'district_id' => $districtId];
+
+            foreach (self::BANK_COLUMNS as $c) {
+                $row[$c]    = (int) ($r[$c] ?? 0);
+                $total[$c] += $row[$c];
+            }
+
+            $out[] = $row;
+        }
+
+        usort($out, static fn(array $a, array $b): int => strcasecmp($a['bankname'], $b['bankname']));
+        $out[] = $total;
+
+        return $out;
     }
 
-    $from = 'member_schemes ms
+// ----------------------------------------------------------------------
+// BRANCH WISE (REPLACES getAplicationsCountBranchWise) – rows also carry ids for the links
+// ----------------------------------------------------------------------
+
+    /**
+     * @return list<array<string,mixed>> rows + one "Total" row.
+     *         Keys: bankname, branch_name, district, bank_id, branch_id, district_id,
+     *               mela_phase (shown), mela_phase_raw (for the links) + BRANCH_COLUMNS
+     */
+    public function getAplicationsCountBranchWise(
+        string $version,
+        string $districtId = '',
+        int $melaPhase = 0,
+        int $isSsa = 0
+    ): array {
+        $cond      = get_ms_conditions($version);
+        $ver       = $this->bankReportConditions($version, $districtId, $melaPhase, $isSsa);
+        $withPhase = $version !== '2';   // version 2 has no mela phase column
+
+        $from = "member_schemes ms
+             INNER JOIN m_bank mb ON ms.forwarded_to_bank = mb.id AND is_status = '1'
+             INNER JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch
+             INNER JOIN district d ON d.id = ms.district_id";
+
+        $group = 'mb.id, mb.Name, bdn.id, bdn.Name, d.id, d.dist_name' . ($withPhase ? ', ms.mela_phase' : '');
+
+        $metrics = $this->bankMetrics($cond, $ver, [
+            'fwd'       => 'Applications_forwarded_to_bank',
+            'sanction'  => 'Applications_loan_sanctioned',
+            'disbursed' => 'Applications_loan_disbursed',
+            'rejected'  => 'Applications_Rejected_by_bank',
+            'pending'   => 'Applications_loan_disbursed_no_action',
+            'no_action' => 'Applications_forwarded_to_bank_no_action',
+        ]);
+
+        $parts = [];
+
+        foreach ($metrics as $metric => [$expr, $where]) {
+            $select = [
+                'mb.Name AS bankname',
+                'bdn.Name AS branch_name',
+                'd.dist_name AS district',
+                'mb.id AS bank_id',
+                'bdn.id AS branch_id',
+                'd.id AS district_id',
+                ($withPhase ? 'ms.mela_phase' : '0') . ' AS mela_phase',
+            ];
+
+            foreach (self::BRANCH_COLUMNS as $col) {
+                $select[] = ($col === $metric ? $expr : '0') . " AS {$col}";
+            }
+
+            $parts[] = 'SELECT ' . implode(', ', $select) . " FROM {$from} WHERE {$where} GROUP BY {$group}";
+        }
+
+        $sums = implode(', ', array_map(
+            static fn(string $c): string => "SUM({$c}) AS {$c}",
+            self::BRANCH_COLUMNS
+        ));
+
+        $sql = "SELECT bankname, branch_name, district, bank_id, branch_id, district_id, mela_phase, {$sums}
+            FROM (" . implode("\nUNION ALL\n", $parts) . ") t
+            GROUP BY bankname, branch_name, district, bank_id, branch_id, district_id, mela_phase
+            ORDER BY bankname, branch_name, district, mela_phase";
+
+        $rows = $this->db->query($sql)->getResultArray();
+
+        $total = [
+            'bankname'       => 'Total',
+            'branch_name'    => '-',
+            'district'       => '-',
+            'bank_id'        => '',
+            'branch_id'      => '',
+            'district_id'    => $districtId,
+            'mela_phase'     => '-',
+            'mela_phase_raw' => '',
+        ];
+
+        foreach (self::BRANCH_COLUMNS as $c) {
+            $total[$c] = 0;
+        }
+
+        foreach ($rows as &$row) {
+            foreach (self::BRANCH_COLUMNS as $c) {
+                $row[$c]    = (int) ($row[$c] ?? 0);
+                $total[$c] += $row[$c];
+            }
+
+            // Old display rule: phases above 4 are shown minus one. The raw value is what the links filter on.
+            if (! $withPhase || $row['mela_phase'] === null) {
+                $row['mela_phase_raw'] = '';
+                $row['mela_phase']     = '';
+            } else {
+                $phase                 = (int) $row['mela_phase'];
+                $row['mela_phase_raw'] = (string) $phase;
+                $row['mela_phase']     = $phase > 4 ? $phase - 1 : $phase;
+            }
+        }
+        unset($row);
+
+        $rows[] = $total;
+
+        return $rows;
+    }
+
+// ----------------------------------------------------------------------
+// Shared count list (REPLACES getApplicationList)
+// ----------------------------------------------------------------------
+
+    /** Rules of the bank wise / branch wise reports (the same bankMetrics() the reports use). */
+    private function bankReportWheres(string $version, int $melaPhase, int $isSsa): array
+    {
+        $metrics = $this->bankMetrics(
+            get_ms_conditions($version),
+            $this->bankReportConditions($version, '', $melaPhase, $isSsa),   // the district comes from the list filters
+            [
+                'fwd'       => 'Applicationsforwardedtobank',
+                'sanction'  => 'Applicationsloansanction',
+                'disbursed' => 'Applicationsloandisbursed',
+                'rejected'  => 'ApplicationsRejectedbybank',
+                'pending'   => 'disbursal_pending',
+                'no_action' => 'ApplicationsPending',
+            ]
+        );
+
+        return array_map(static fn(array $m): string => $m[1], $metrics);
+    }
+
+    /**
+     * Which set of rules a count belongs to.
+     *   member = member / district reports      dept   = department wise report
+     *   bank   = bank wise + branch wise reports  branch = bank branch page (click on a bank name)
+     *   adc    = ADC request report (adcReportWheres)
+     *   stat   = district wise count page of the dashboard tabs (districtStatWheres)
+     *
+     * @return array<string,string> metric => WHERE condition
+     */
+    private function listWheres(string $source, string $version, int $melaPhase, int $isSsa): array
+    {
+        return match ($source) {
+            'member' => $this->memberReportWheres($version, $melaPhase, $isSsa)['wheres'],
+            'dept'   => $this->departmentReportWheres($version, $melaPhase, $isSsa),
+            'bank'   => $this->bankReportWheres($version, $melaPhase, $isSsa),
+            'branch' => $this->bankBranchWheres($version),
+            'adc'    => $this->adcReportWheres($version),
+            'stat'   => $this->districtStatWheres($version),
+            // a forgotten source must be loud, not an empty "no data found" page
+            default  => throw new \InvalidArgumentException("Unknown count list source: {$source}"),
+        };
+    }
+
+    /**
+     * REPLACES getApplicationList(). People / applications behind one count.
+     *
+     * @param array<string,string> $filters any of dist_id, de (department), schm_id (scheme), bank_id,
+     *                                      branch_id, mp (raw mela phase); empty values are ignored
+     * @param int                  $fType   1 = one row per family, 2 = one row per application
+     * @return array{rows:list<array<string,mixed>>,total:int}
+     */
+    public function getApplicationList(
+        string $metric,
+        string $source,
+        array $filters,
+        int $fType,
+        string $version,
+        int $melaPhase,
+        int $isSsa,
+        int $page,
+        int $perPage
+    ): array {
+        $wheres = $this->listWheres($source, $version, $melaPhase, $isSsa);
+
+        if (! isset($wheres[$metric])) {
+            log_message('error', "Count list: metric '{$metric}' does not exist for source '{$source}'.");
+
+            return ['rows' => [], 'total' => 0];
+        }
+
+        $where = '(' . $wheres[$metric] . ')';
+
+        $columns = [
+            'dist_id'   => 'ms.district_id',
+            'de'        => 'ms.newdepart_id',
+            'schm_id'   => 'ms.newschm_id',
+            'bank_id'   => 'ms.forwarded_to_bank',
+            'branch_id' => 'ms.forwarded_to_branch',
+            'mp'        => 'ms.mela_phase',
+        ];
+
+        foreach ($filters as $name => $value) {
+            if ($value !== '' && isset($columns[$name])) {
+                $where .= " AND {$columns[$name]} = " . $this->db->escape($value);
+            }
+        }
+
+        $from = 'member_schemes ms
              INNER JOIN district d ON ms.district_id = d.id
              INNER JOIN family_details_new fd ON ms.member_id = fd.memberID
              INNER JOIN scheme_list sl ON ms.newschm_id = sl.id
@@ -3808,12 +3977,12 @@ public function getApplicationList(
              LEFT JOIN m_bank mb ON mb.id = ms.forwarded_to_bank
              LEFT JOIN branch_details_new bdn ON bdn.id = ms.forwarded_to_branch';
 
-    $offset = max(0, ($page - 1) * $perPage);
+        $offset = max(0, ($page - 1) * $perPage);
 
-    if ($fType === 1) {
-        $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
+        if ($fType === 1) {
+            $total = $this->countQuery("SELECT COUNT(DISTINCT ms.family_id) AS total FROM {$from} WHERE {$where}");
 
-        $sql = "SELECT MIN(fd.name) AS name, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
+            $sql = "SELECT MIN(fd.name) AS name,MIN(fd.familyid) AS familyid, MIN(fd.mobileno) AS mobileno, MIN(fd.address) AS address,
                        MIN(fd.districtName) AS districtName, MIN(dl.name) AS dept_name,
                        MIN(sl.scheme_name) AS scheme, MIN(ms.sention_remarks) AS sention_remarks,
                        MIN(mb.name) AS bank_name, MIN(bdn.name) AS branch_name
@@ -3822,18 +3991,18 @@ public function getApplicationList(
                 GROUP BY ms.family_id
                 ORDER BY MIN(ms.id)
                 LIMIT {$perPage} OFFSET {$offset}";
-    } else {
-        $total = $this->countQuery("SELECT COUNT(*) AS total FROM {$from} WHERE {$where}");
+        } else {
+            $total = $this->countQuery("SELECT COUNT(*) AS total FROM {$from} WHERE {$where}");
 
-        $sql = "SELECT fd.name, fd.mobileno, fd.address, fd.districtName, dl.name AS dept_name,
+            $sql = "SELECT fd.name,fd.familyid, fd.mobileno, fd.address, fd.districtName, dl.name AS dept_name,
                        sl.scheme_name AS scheme, ms.sention_remarks,
                        mb.name AS bank_name, bdn.name AS branch_name
                 FROM {$from}
                 WHERE {$where}
                 ORDER BY ms.id
                 LIMIT {$perPage} OFFSET {$offset}";
-    }
+        }
 
-    return ['rows' => $this->db->query($sql)->getResultArray(), 'total' => $total];
-}
+        return ['rows' => $this->db->query($sql)->getResultArray(), 'total' => $total];
+    }
 }

@@ -14,6 +14,7 @@ $to   = min($total, $page * $per_page);
 
 $columns = [
     ['Name',            'name'],
+    ['Family ID',            'familyid'],
     ['Mobile No.',      'mobileno'],
     ['Address',         'address'],
     ['District',        'districtName'],

@@ -98,10 +98,27 @@ $card = static function (string $title, string $hindi, int|string $value, ?strin
         ) ?>
 
         <?= $card(
-            'Total applications rejected',
-            'कुल आवेदन खारिज',
+            'Total applications rejected by department',
+            'कुल आवेदन खारिज (विभाग द्वारा)',
             $stats['application_rejected'],
             $list('applicationinrejected'),
+            'bi-x-circle',
+            'danger'
+        ) ?>
+        <?= $card(
+            'Total applications not interested',
+            'कुल आवेदन नॉट इंटरेस्टेड',
+            $stats['application_not_interested'],
+            $list('applicationinnotinterested'),
+            'bi-x-circle',
+            'danger'
+        ) ?>
+
+         <?= $card(
+            'Total applications rejected by bank',
+            'कुल आवेदन खारिज (बैंक द्वारा)',
+            $stats['application_rejected_by_bank'],
+            $list('applicationinrejectedbybank'),
             'bi-x-circle',
             'danger'
         ) ?>
