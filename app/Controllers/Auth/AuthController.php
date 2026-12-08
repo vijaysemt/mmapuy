@@ -197,7 +197,8 @@ class AuthController extends BaseController
         $identifier = trim($this->request->getPost('mobile'));
         $password = $this->request->getPost('password');
         $role = $this->request->getPost('role');
-
+        //    echo $role;
+        // die;
         $user = $this->loginModel->authenticatePassword(
             $identifier,
             $role,

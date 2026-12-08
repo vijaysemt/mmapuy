@@ -66,9 +66,7 @@ $routes->group('auth', ['namespace' => 'App\Controllers\Auth'], static function 
 $routes->group('', ['filter' => 'auth'], function ($routes) {
 
     $routes->get('district-user/dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:1']);
-    $routes->get('department-user/view_dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:3']);
     $routes->get('cm/dashboard', 'Dashboard\DashboardController::index');
-    $routes->get('department-district-user/view_dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:6']);
     $routes->get('adc-user/dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:8']);
     $routes->get('super-admin/dashboard', 'SuperAdminController::index', ['filter' => 'role:9']);
     $routes->get('slbc-admin/dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:10']);
@@ -79,6 +77,13 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
 // Dashboard statistics API
 $routes->get('api/super-admin/dashboard-stats', 'SuperAdminController::stats');
 
+$routes->group('department-user', static function ($routes) {
+     $routes->get('dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:3']);
+});
+
+$routes->group('department-district-user', static function ($routes) {
+    $routes->get('dashboard', 'Dashboard\DashboardController::index', ['filter' => 'role:6']);
+});
 
 
 
@@ -116,7 +121,7 @@ $routes->group('super-admin', static function ($routes) {
     $routes->get('adc-request-report', 'SuperAdminController::adcRequestReport');
 
 
-    $routes->get('search-by-family-id', 'SuperAdminController::searchByFamilyId');
+    
 
     $routes->get('schemewise-report', 'SuperAdminController::schemeWiseReport');
 
@@ -125,4 +130,18 @@ $routes->group('super-admin', static function ($routes) {
     $routes->get('historical-data', 'SuperAdminController::historicalData');
 
     $routes->get('docs-requests-dashboard', 'SuperAdminController::docsRequestsDashboard');
+});
+
+
+// Shared modules (family search, etc.)
+$routes->group('shared', static function ($routes) {
+
+    // family search                       ?family_id=1234567&v=1
+    $routes->get('family-search', 'SharedController::familySearch');
+
+    // docs requests count
+    $routes->get('docs-requests-dashboard', 'SharedController::docsRequestsDashboard');   // ?v=1
+    $routes->get('docs-requests',           'SharedController::docsRequests');            // ?by=district|department|bank&id=&v=1
+
+    // next shared module:  $routes->get('<module>', 'SharedController::<method>');
 });

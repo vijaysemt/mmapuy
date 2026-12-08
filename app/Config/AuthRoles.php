@@ -202,9 +202,9 @@ class AuthRoles extends BaseConfig
     public array $dashboards = [
         '1'  => 'district-user/dashboard',
         // '2'  => 'Zone_user/dashboard',
-        '3'  => 'department-user/view-dashboard',
+        '3'  => 'department-user/dashboard',
         '5'  => 'cm/dashboard',
-        '6'  => 'department-district-user/view-dashboard',
+        '6'  => 'department-district-user/dashboard',
         '7'  => 'dswo-user/dashboard',
         '8'  => 'adc-user/dashboard',
         '9'  => 'super-admin/dashboard',

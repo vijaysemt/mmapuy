@@ -72,7 +72,11 @@ $renderMela = function (
 ?>
 
 <div class="dashboard-heading">
-    <div>
+    <div class="dashboard-heading-copy">
+        <span class="dashboard-eyebrow">
+            <i class="bi bi-grid-1x2-fill"></i>
+            Super Admin Console
+        </span>
         <h2>Welcome to Dashboard</h2>
         <p>
             मुख्यमंत्री अंत्योदय परिवार उत्थान योजना
@@ -80,14 +84,14 @@ $renderMela = function (
         </p>
     </div>
     <!-- Dashboard version selection -->
-    <div class="dashboard-version-switch mb-4">
+    <div class="dashboard-version-switch" aria-label="Dashboard version">
         <a href="<?= site_url('super-admin/dashboard?v=1') ?>"
-            class="btn <?= $dashboardVersion === '1' ? 'btn-primary' : 'btn-outline-primary' ?>">
+            class="version-option <?= $dashboardVersion === '1' ? 'active' : '' ?>">
             MMAPUY 1.0
         </a>
 
         <a href="<?= site_url('super-admin/dashboard?v=2') ?>"
-            class="btn <?= $dashboardVersion === '2' ? 'btn-primary' : 'btn-outline-primary' ?>">
+            class="version-option <?= $dashboardVersion === '2' ? 'active' : '' ?>">
             MMAPUY 2.0
         </a>
     </div>
@@ -191,16 +195,16 @@ $renderMela = function (
                 <?php endif; ?> -->
             </div>
 
-            <?php if ($dashboardVersion === '1'): ?>
+           
 
                 <!-- Highlights: loaded separately so the rest of Overview appears instantly -->
                 <div data-pane="highlights" class="mt-3">
                     <div class="pane-status"></div>
                     <div class="row g-3">
-                        <?= $renderCard('Search Family', null, 'Search family details', 'bi-search', 'primary', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
+                        <?= $renderCard('Search Family', null, 'Search family details', 'bi-search', 'primary', base_url('shared/family-search?v=1'), 'navigation-card') ?>
                         <?= $renderCard('Employment through HKRN', 'administration.joined_hkrn_applications', 'एच.के.आर.एन. के माध्यम से रोजगार', 'bi-briefcase-fill', 'primary', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
                         <?= $renderCard('Harhit Approved Applications', 'administration.approved_harhit_applications', 'हरहित स्वीकृत आवेदन', 'bi-patch-check-fill', 'success', base_url('super-admin/search-by-family-id?v=1'), 'navigation-card') ?>
-                        <?= $renderCard(
+                        <!-- <?= $renderCard(
                             'NPA Mark Count',
                             'administration.npa_marked',
                             'NPA marked applications',
@@ -208,12 +212,12 @@ $renderMela = function (
                             'warning',
                             site_url('super-admin/district-wise-count?stat=administration.npa_marked&v=' . $dashboardVersion),
                             'navigation-card'
-                        ) ?>
+                        ) ?> -->
                     </div>
                 </div>
 
 
-            <?php endif; ?>
+            
         </div>
 
         <?php if ($dashboardVersion === '2'): ?>
@@ -529,7 +533,7 @@ $renderMela = function (
                     site_url('super-admin/district-wise-count?stat=reported.splitted_families&v=' . $dashboardVersion)
                 ) ?>
 
-                <?php if ($dashboardVersion === '2'): ?>
+               
                     <?= $renderCard(
                         'NPA Marked',
                         'reported.npa_marked',
@@ -538,7 +542,7 @@ $renderMela = function (
                         'info',
                         site_url('super-admin/district-wise-count?stat=reported.npa_marked&v=' . $dashboardVersion)
                     ) ?>
-                <?php endif; ?>
+                
             </div>
         </div>
     </div>
@@ -559,7 +563,7 @@ $renderMela = function (
 
 
                 <?= $renderCard('Calling Status', null, 'View calling progress', 'bi-telephone', 'warning', base_url('super-admin/calling-status?v=1'), 'navigation-card') ?>
-                <?= $renderCard('Docs Requests Count', null, 'View document requests', 'bi-file-earmark-text', 'danger', base_url('super-admin/docs-requests-dashboard?v=1'), 'navigation-card') ?>
+                <?= $renderCard('Docs Requests Count', null, 'View document requests', 'bi-file-earmark-text', 'danger', base_url('shared/docs-requests-dashboard?v=' . $dashboardVersion), 'navigation-card') ?>
             </div>
         </div>
     </div>
