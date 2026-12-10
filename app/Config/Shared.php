@@ -88,6 +88,34 @@ class Shared extends BaseConfig
             ],
         ],
 
+         'bank_documents' => [
+
+            'profiles' => [
+                'super_admin' => [
+                    'scope'       => [],
+                    'departments' => null,
+                    'excludeSsa'  => false,
+                    'statusTypes' => ['1', '2', '3', '4', '5'],
+                    'documents'   => ['saral_approved_doc', 'physical_docs', 'health_insurance_doc', 'rejection_docs'],
+                    'actions'     => null,
+                ],
+                'slbc' => [
+                    'scope'       => [],
+                    'departments' => ['2', '5', '11', '18'],
+                    'excludeSsa'  => true,
+                    'statusTypes' => ['1', '2', '3', '4'],
+                    'documents'   => ['saral_approved_doc', 'physical_docs', 'health_insurance_doc'],
+                    'actions'     => null,
+                ],
+            ],
+
+            /** !! Fill in your real role ids, for example:  '6' => 'super_admin', '11' => 'slbc' */
+            'roleProfiles' => [
+                '9' => 'super_admin',
+                '4' => 'slbc'
+            ],
+        ],
+
         // ---------------------------------------------------------------- next shared module goes here
     ];
 }

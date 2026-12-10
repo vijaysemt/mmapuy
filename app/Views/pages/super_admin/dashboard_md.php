@@ -564,6 +564,8 @@ $renderMela = function (
 
                 <?= $renderCard('Calling Status', null, 'View calling progress', 'bi-telephone', 'warning', base_url('super-admin/calling-status?v=1'), 'navigation-card') ?>
                 <?= $renderCard('Docs Requests Count', null, 'View document requests', 'bi-file-earmark-text', 'danger', base_url('shared/docs-requests-dashboard?v=' . $dashboardVersion), 'navigation-card') ?>
+                
+                <?= $renderCard('Bank Documents', null, 'View docs uploaded by branch user', 'bi-file-earmark-text', 'danger', base_url('shared/bank-documents?v=' . $dashboardVersion), 'navigation-card') ?>
             </div>
         </div>
     </div>

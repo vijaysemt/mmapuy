@@ -3,6 +3,7 @@
 $userName =
     $user['user_name']
     ?? $user['name']
+    ?? $user['depart_dist_username']
     ?? $user['mobile']
     ?? $user['depart_dist_mob']
     ?? 'Portal User';
@@ -30,7 +31,7 @@ $userName =
             <i class="bi bi-shield-check text-primary"></i>
 
             <span>Parivar Utthan Portal</span>
-
+            <span class="text-muted text-center"><?= esc($role) == 6?'Department District User' : 'Other Role' ?></span>
         </div>
 
     </div>

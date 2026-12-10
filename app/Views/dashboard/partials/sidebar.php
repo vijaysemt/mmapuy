@@ -2,19 +2,19 @@
 <?php
 
 $menus = [
-
+    // ADMIN
     '2' => [
         ['Dashboard', 'dashboard', 'bi-speedometer2'],
         ['District Users', '#', 'bi-people'],
         ['Reports', '#', 'bi-file-earmark-bar-graph'],
     ],
-
+    // DEPARTMENT USER
     '3' => [
         ['Dashboard', 'dashboard', 'bi-speedometer2'],
         ['Department Users', '#', 'bi-building'],
         ['Reports', '#', 'bi-file-earmark-bar-graph'],
     ],
-
+    // DEPARTMENT DISTRICT USER
     '6' => [
         ['Dashboard', 'dashboard', 'bi-speedometer2'],
         ['Department Details', '#', 'bi-building'],
@@ -26,7 +26,7 @@ $menus = [
         ['Beneficiary Details', '#', 'bi-people'],
         ['Reports', '#', 'bi-file-earmark-bar-graph'],
     ],
-
+    
     '8' => [
         ['Dashboard', 'dashboard', 'bi-speedometer2'],
         ['District Reports', '#', 'bi-bar-chart'],

@@ -14,7 +14,7 @@ use CodeIgniter\HTTP\RedirectResponse;
  * One method per module. What a user may see in a module comes from his role and his session
  * (see app/Config/Shared.php), never from the URL.
  *
- * Modules: family search, docs requests count.
+ * Modules: family search, docs requests count, bank application documents.
  *
  * To add a shared module:
  *   1. an entry in Config\Shared::$modules
@@ -134,6 +134,69 @@ class SharedController extends BaseController
     }
 
     // ======================================================================
+    // MODULE: bank application documents      GET shared/bank-documents?bank_id=3&status_type=2&page=2
+    //
+    // Replaces Super_admin::bank_statuswise_list() and Slbc_admin::bank_statuswise_list().
+    // The departments, SSA rule, status types and documents of every user type are in Config\Shared.
+    // ======================================================================
+
+    public function bankDocuments(): string|RedirectResponse
+    {
+        if ($redirect = $this->loginRedirect()) {
+            return $redirect;
+        }
+
+        $access  = $this->access('bank_documents');
+        $profile = $access['profile'];
+
+        $status = trim((string) $this->request->getGet('status_type'));
+
+        $filters = [
+            'district_id'     => $this->idParam('district_id'),
+            'branch_id'       => $this->idParam('branch_id'),
+            'bank_id'         => $this->idParam('bank_id'),
+            'department_id'   => $this->idParam('department_id'),
+            'ifsc_code'       => $this->codeParam('ifsc_code', 15, true),
+            'search_familyID' => $this->codeParam('search_familyID', 30),
+            // only the status types of this profile
+            'status_type'     => in_array($status, $profile['statusTypes'], true) ? $status : '',
+        ];
+
+        // SLBC users cannot filter outside their departments
+        if ($profile['departments'] !== null && $filters['department_id'] !== ''
+            && ! in_array($filters['department_id'], $profile['departments'], true)) {
+            $filters['department_id'] = '';
+        }
+
+        $version = $this->version('1,2');
+        $perPage = 25;
+        $page    = max(1, (int) $this->request->getGet('page'));
+
+        session_write_close();
+
+        $model  = new SharedModel();
+        $result = $model->getBankDocuments($filters, $profile, $version, $page, $perPage);
+
+        $query = $this->request->getGet() ?? [];
+        unset($query['page']);
+
+        return view('pages/shared/bank_documents/index', $this->pageData() + [
+            'filters'   => $filters,
+            'options'   => $model->getBankDocumentFilters($filters['bank_id'], $filters['branch_id'], $profile['departments']),
+            'rows'      => $result['rows'],
+            'total'     => $result['total'],
+            'page'      => $page,
+            'per_page'  => $perPage,
+            'pages'     => max(1, (int) ceil($result['total'] / $perPage)),
+            'query'     => $query,
+            'version'   => $version,
+            'documents' => $profile['documents'],
+            'statuses'  => $profile['statusTypes'],
+            'actions'   => $profile['actions'],
+        ]);
+    }
+
+    // ======================================================================
     // Helpers used by every shared module
     // ======================================================================
 
@@ -193,11 +256,24 @@ class SharedController extends BaseController
         ];
     }
 
-    private function version(): string
+    /** "1", "2" or "1,2" from ?v=, otherwise the default of the module. */
+    private function version(string $default = '1'): string
     {
         $v = trim((string) $this->request->getGet('v'));
 
-        return preg_match('/^[12](,[12])?$/', $v) === 1 ? $v : '1';
+        return preg_match('/^[12](,[12])?$/', $v) === 1 ? $v : $default;
+    }
+
+    /** A code such as a family id or an IFSC code (letters and numbers), or ''. */
+    private function codeParam(string $name, int $maxLength, bool $upper = false): string
+    {
+        $value = trim((string) $this->request->getGet($name));
+
+        if ($value === '' || preg_match('/^[A-Za-z0-9_-]{1,' . $maxLength . '}$/', $value) !== 1) {
+            return '';
+        }
+
+        return $upper ? strtoupper($value) : $value;
     }
 
     /** A safe id from the query string (codes like "02"), or ''. */

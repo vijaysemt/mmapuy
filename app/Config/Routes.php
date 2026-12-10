@@ -141,7 +141,9 @@ $routes->group('shared', static function ($routes) {
 
     // docs requests count
     $routes->get('docs-requests-dashboard', 'SharedController::docsRequestsDashboard');   // ?v=1
-    $routes->get('docs-requests',           'SharedController::docsRequests');            // ?by=district|department|bank&id=&v=1
+    $routes->get('docs-requests',           'SharedController::docsRequests');  
+    
+     $routes->get('bank-documents', 'SharedController::bankDocuments');// ?by=district|department|bank&id=&v=1
 
     // next shared module:  $routes->get('<module>', 'SharedController::<method>');
 });

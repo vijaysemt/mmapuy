@@ -197,14 +197,13 @@ class AuthController extends BaseController
         $identifier = trim($this->request->getPost('mobile'));
         $password = $this->request->getPost('password');
         $role = $this->request->getPost('role');
-        //    echo $role;
-        // die;
+         
         $user = $this->loginModel->authenticatePassword(
             $identifier,
             $role,
             $password
         );
-
+       
         if (!$user) {
             return redirect()->back()
                 ->with('error', 'Invalid username or password.');
@@ -291,15 +290,17 @@ class AuthController extends BaseController
 
         if ($role === '6') {
             $this->session->set([
-                'depart_dist_usermob' => $user['depart_dist_mob'] ?? null,
-                'depart_id' => $user['department_id'] ?? null,
+                'mobile' => $user['depart_dist_mob'] ?? null,
+                'user_name' => $user['depart_dist_username'] ?? null,
+                'department_id' => $user['department_id'] ?? null,
+                'district_id' => $user['department_district_id'] ?? null,
             ]);
         }
 
         if ($role === '3') {
             $this->session->set([
-                'department_user_mobile' => $user['mobile'] ?? null,
-                'department_user_name' => $user['user_name'] ?? null,
+                'mobile' => $user['mobile'] ?? null,
+                'user_name' => $user['user_name'] ?? null,
                 'department_id' => $user['department_id'] ?? null,
                 'department_name' => $user['department_name'] ?? null,
             ]);
@@ -315,12 +316,13 @@ class AuthController extends BaseController
 
         if ($role === '11') {
             $this->session->set([
-                'ldm_user_mobile' => $user['mobile'] ?? null,
-                'ldm_user_name' => $user['user_name'] ?? null,
+                'mobile' => $user['mobile'] ?? null,
+                'user_name' => $user['user_name'] ?? null,
                 'district_name' => $user['user_district'] ?? null,
-                'ldm_user_district_id' => $user['user_district_id'] ?? null,
+                'district_id' => $user['user_district_id'] ?? null,
             ]);
         }
+         $this->session->set('roleid', $role);
     }
 
     /**
